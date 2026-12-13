@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Chai Tapri 3D Empire v6</title>
+<meta name="description" content="Build and grow your 3D Chai Tapri Empire — serve masala chai, samosas, bakery treats, cold coffee, and royal tandoori chai across 5 expandable wings.">
+<meta name="theme-color" content="#6b351b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chai Tapri 3D">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+<style>
+:root{--gold:#ffc857;--red:#8e2430;--cream:#fff2d4;--ink:#291b20;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17232b;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;color:white}
+.top{position:absolute;top:calc(10px + var(--safe-t));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{background:rgba(39,25,28,.88);border:2px solid rgba(255,200,87,.85);border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:800}
+#money{color:#ffe08a;font-size:17px}#level{font-size:12px;color:#fff2d4}
+#brand{position:absolute;top:calc(88px + var(--safe-t));left:50%;transform:translateX(-50%);background:rgba(142,36,48,.92);padding:7px 16px;border-radius:12px;border:2px solid #f6c65b;font-weight:1000;letter-spacing:.5px;white-space:nowrap;text-shadow:1px 2px #5b1720}
+#task{position:absolute;top:calc(130px + var(--safe-t));left:50%;transform:translateX(-50%);background:rgba(28,39,42,.88);border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700;max-width:92vw;width:max-content;text-align:center}
+#controls{position:absolute;bottom:calc(18px + var(--safe-b));right:12px;display:flex;justify-content:flex-end;align-items:end;pointer-events:none}
+#actions{display:flex;flex-direction:column;align-items:end;gap:9px;pointer-events:auto}
+.action{border:0;border-radius:16px;padding:13px 17px;font-weight:1000;font-size:15px;color:#3b2020;background:linear-gradient(#ffe89d,#ffbd43);box-shadow:0 5px 0 #a65c22;min-width:136px;transition:filter .15s,opacity .15s}
+.action.idle{filter:saturate(.5) brightness(.92);opacity:.85}
+.action.ready{box-shadow:0 5px 0 #a65c22,0 0 18px 5px rgba(255,214,90,.8);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.045)}}
+.action:active{transform:translateY(3px);box-shadow:0 2px 0 #a65c22;animation:none}
+.smallrow{display:flex;gap:7px}.small{border:1px solid #f6d27b;background:#39282b;color:white;border-radius:12px;padding:9px 11px;font-weight:800;font-size:12px}
+#toast{position:absolute;bottom:calc(150px + var(--safe-b));left:50%;transform:translateX(-50%);background:#24191def;color:#fff2d4;border:1px solid #ffc857;border-radius:12px;padding:9px 13px;font-size:13px;font-weight:800;opacity:0;transition:opacity .2s;max-width:92vw;width:max-content;text-align:center}
+#help{position:absolute;left:10px;bottom:calc(18px + var(--safe-b));max-width:calc(100vw - 195px);font-size:10px;color:#fff;background:#1e2c2dcc;padding:6px 9px;border-radius:8px;line-height:1.35}
+#overlay{position:fixed;inset:0;background:linear-gradient(#18242ddd,#18242df2);display:flex;align-items:center;justify-content:center;padding:24px;color:white;z-index:5}
+.panel{max-width:390px;width:100%;background:#fff0cf;color:#382326;border:4px solid #e8ad42;border-radius:24px;padding:22px;text-align:center;box-shadow:0 12px 0 #571d29}
+.panel h1{margin:0 0 8px;color:#8e2430;font-size:28px}.panel p{line-height:1.45;font-size:14px}
+.panel button{border:0;border-radius:14px;padding:13px 22px;background:#8e2430;color:white;font-weight:1000;font-size:16px}
+#upgradeBox{position:absolute;top:calc(172px + var(--safe-t));right:9px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:48vw;pointer-events:auto}
+#upgradeToggle{background:#26383a;color:#ffe4a1;border:1px solid #f0bd57;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:1000}
+#upgradeDrawer{display:none;flex-direction:column;gap:6px;background:#24191df2;border:1px solid #f0bd57;border-radius:12px;padding:8px;width:min(238px,50vw);max-height:calc(100vh - 172px - var(--safe-t) - 185px);max-height:calc(100dvh - 172px - var(--safe-t) - 185px);overflow-y:auto}
+#hireAreaBtn{background:#254950!important;color:#b8f7ff!important;border-color:#5be9ff!important}
+#upgradeDrawer.open{display:flex}#upgradeDrawer button{background:#394348;color:#ffe4a1;border:1px solid #f0bd57;border-radius:8px;padding:8px 7px;font-size:10px;font-weight:900;text-align:left}
+#reset{background:#6e2730!important;color:#fff!important}
+#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 0 18px rgba(0,0,0,.2);pointer-events:none;opacity:0;transition:opacity .12s;z-index:3}
+#joy.show{opacity:1}
+#joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(255,244,215,.55);border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 8px #0005;transform:translate(-50%,-50%)}
+#banners{position:absolute;left:10px;top:calc(172px + var(--safe-t));display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#rush{display:none;background:rgba(214,40,40,.92);border:2px solid #ffe16b;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:1000;animation:epulse .8s ease-in-out infinite}
+#viral{display:none;background:linear-gradient(90deg,#8b2be2,#d63384);border:2px solid #9df3ff;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:1000;box-shadow:0 0 12px rgba(173,83,255,.7);animation:epulse .9s ease-in-out infinite}
+.statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.statBox{background:#f7e2b2;border:1.5px solid #e2b45a;border-radius:11px;padding:7px 9px;text-align:center}
+.statVal{font-size:15px;font-weight:1000;color:#8e2430}
+.statLbl{font-size:10px;font-weight:800;color:#5a3b3e;margin-top:2px}
+.edge{position:absolute;display:none;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(214,40,40,.92);border:2px solid #fff;align-items:center;justify-content:center;font-size:16px;color:#fff;pointer-events:none;animation:epulse .7s ease-in-out infinite}
+.edge b{display:block;line-height:1}
+@keyframes epulse{50%{transform:scale(1.28);opacity:.75}}
+.topRight{display:flex;align-items:flex-start;gap:7px}
+#settingsBtn{pointer-events:auto;border:2px solid rgba(255,200,87,.85);background:rgba(39,25,28,.9);color:#ffe4a1;border-radius:14px;width:44px;height:44px;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer;transition:transform .12s}
+#settingsBtn:active{transform:translateY(2px)}
+#achBtn{pointer-events:auto;border:2px solid rgba(255,200,87,.85);background:rgba(39,25,28,.9);color:#ffe4a1;border-radius:14px;height:44px;padding:0 11px;font-size:13px;font-weight:1000;display:flex;align-items:center;gap:4px;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
+#achBtn.ready{background:linear-gradient(#ffe07d,#f5a623);color:#3b2020;box-shadow:0 4px 0 #9b5916,0 0 14px rgba(255,215,90,.85);animation:pulse 1.1s ease-in-out infinite}
+#achBtn:active{transform:translateY(2px)}
+#achModal{position:fixed;inset:0;background:rgba(16,24,30,.74);display:none;align-items:center;justify-content:center;padding:16px;z-index:6;pointer-events:auto}
+#achModal.open{display:flex}
+.achCard{width:min(390px,94vw);max-height:86vh;max-height:86dvh;overflow-y:auto;background:#fff0cf;color:#382326;border:4px solid #e8ad42;border-radius:22px;padding:16px;box-shadow:0 12px 0 #571d29}
+.achSec{font-size:12px;font-weight:1000;color:#8e2430;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 7px;display:flex;justify-content:space-between;align-items:center}
+.achStatus{background:#2d8659;color:#fff;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:900;text-align:center;margin-bottom:8px}
+.achStatus.locked{background:#5a3b3e;color:#ffe4a1}
+.achItem{background:#f7e2b2;border:1.5px solid #e2b45a;border-radius:12px;padding:8px 10px;margin-bottom:7px}
+.achItem.done{background:#dcf5e1;border-color:#4fb36a}
+.achTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:900}
+.achBar{height:7px;background:rgba(56,35,38,.16);border-radius:6px;overflow:hidden;margin-top:5px}
+.achFill{height:100%;background:linear-gradient(90deg,#f5a623,#2d8659);border-radius:6px;transition:width .25s}
+.achReward{font-size:10px;font-weight:900;color:#1f6e43;background:#c6f2d0;padding:2px 6px;border-radius:6px;white-space:nowrap}
+#pauseBanner{position:fixed;inset:0;background:rgba(16,24,30,.58);display:none;align-items:center;justify-content:center;z-index:4;pointer-events:auto}
+#pauseBanner.open{display:flex}
+.pauseCard{background:#fff0cf;color:#382326;border:4px solid #e8ad42;border-radius:22px;padding:20px 24px;text-align:center;box-shadow:0 10px 0 #571d29;width:min(300px,86vw)}
+.pauseCard h2{margin:0 0 8px;color:#8e2430;font-size:24px}
+.pauseCard p{margin:0 0 14px;font-size:13px;font-weight:700;color:#5a3b3e}
+.pauseCard .pbtns{display:flex;flex-direction:column;gap:8px}
+.pauseCard button{border:0;border-radius:12px;padding:11px 16px;font-weight:1000;font-size:14px;cursor:pointer}
+.btnPrimary{background:#2d8659;color:#fff;box-shadow:0 4px 0 #1b5638}
+.btnSecondary{background:#394348;color:#ffe4a1;border:1px solid #f0bd57!important}
+.btnDanger{background:#8e2430;color:#fff;box-shadow:0 4px 0 #571d29}
+#settingsModal{position:fixed;inset:0;background:rgba(16,24,30,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:6;pointer-events:auto}
+#settingsModal.open{display:flex}
+.setCard{width:min(360px,92vw);max-height:88vh;max-height:88dvh;overflow-y:auto;background:#fff0cf;color:#382326;border:4px solid #e8ad42;border-radius:22px;padding:18px;box-shadow:0 12px 0 #571d29}
+.setHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.setHead h2{margin:0;color:#8e2430;font-size:22px}
+.setClose{border:0;background:#8e2430;color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;font-weight:1000;cursor:pointer}
+.setQuick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.setQuick button{border:0;border-radius:12px;padding:11px 10px;font-weight:1000;font-size:13px;cursor:pointer}
+.setList{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7e2b2;border:1.5px solid #e2b45a;border-radius:12px;padding:9px 11px;font-size:12px;font-weight:800;color:#382326}
+.setRow span{line-height:1.2}
+.setTog{border:0;border-radius:9px;padding:7px 11px;min-width:78px;font-weight:1000;font-size:11px;cursor:pointer;background:#2d8659;color:#fff}
+.setTog.off{background:#6d5a5c;color:#f3e5d0}
+.setFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setFoot button{border:0;border-radius:12px;padding:11px 10px;font-weight:1000;font-size:12px;cursor:pointer}
+@media(max-width:420px){#brand{top:calc(84px + var(--safe-t));font-size:12px;padding:6px 12px}#task{top:calc(122px + var(--safe-t));font-size:10px;max-width:90vw}#upgradeBox{top:calc(164px + var(--safe-t))}#upgradeDrawer{max-height:calc(100vh - 164px - var(--safe-t) - 165px);max-height:calc(100dvh - 164px - var(--safe-t) - 165px)}#toast{font-size:12px;bottom:calc(120px + var(--safe-b))}#help{font-size:9px;max-width:calc(100vw - 165px)}.action{min-width:124px;font-size:14px}#banners{top:calc(164px + var(--safe-t))}#rush,#viral{font-size:10px}#settingsBtn{width:40px;height:40px;font-size:19px}#achBtn{height:40px;padding:0 8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="pill">
+   <div id="money">₹ 0</div>
+   <div id="level">LEVEL 1 · CHAI TAPRI</div>
+   <div id="workersBadge" style="font-size:11px;color:#bff3d0;margin-top:2px">🧑‍🍳 0/4 · 🧺 0/5</div>
+   <div id="areaTag" style="font-size:10px;color:#ffd88a;margin-top:2px">📍 Chai Tapri</div>
+  </div>
+  <div class="topRight">
+   <div class="pill" style="text-align:right">
+    <div id="served">☕ 0 served</div>
+    <div id="combo" style="font-size:12px;color:#ffb347"></div>
+   </div>
+   <button id="achBtn" aria-label="Achievements" title="Level Goals & Achievements (T)">🏆 0/3</button>
+   <button id="settingsBtn" aria-label="Settings" title="Settings (Esc)">⚙️</button>
+  </div>
+ </div>
+ <div id="banners"><div id="rush">⚡ RUSH HOUR</div><div id="viral">📸 VIRAL TREND</div></div>
+ <div id="joy"><div id="joyKnob"></div></div>
+ <div id="brand">☕ CHAI TAPRI EMPIRE</div>
+ <div id="task">Machine ke paas jao — items apne aap uth jayenge!</div>
+ <div id="upgradeBox"><button id="upgradeToggle">⬆ UPGRADES</button><div id="upgradeDrawer">
+  <button id="shopUpgrade">🏪 SHOP LEVEL · ₹150</button>
+  <button id="speedUpgrade">🏃 SPEED BOOST · ₹100</button>
+  <button id="trayUpgrade">🧺 CARRY CAPACITY · ₹150</button>
+  <button id="stoveUpgrade">⚙️ FAST MACHINE · ₹100</button>
+  <button id="menuUpgrade">🍽️ MENU QUALITY · ₹140</button>
+  <button id="wSpeedUpgrade">👟 WORKER SPEED · ₹120</button>
+  <button id="w2Upgrade">🧺 WORKER 2-CUP TRAY</button>
+  <button id="hireAreaBtn">📍 HIRE WING: Chai (0/4)</button>
+  <button id="workerUpgrade">🧑‍🍳 HIRE WORKER</button>
+ </div></div>
+ <div id="help">Drag: move · Floor Blueprint par khade ho kar upgrade karo · Tip Jar collect karo · E: Serve · T: Goals</div>
+ <div id="toast"></div>
+ <div id="controls">
+  <div id="actions">
+   <button class="action idle" id="action">SERVE / CLEAN</button>
+  </div>
+ </div>
+</div>
+<div id="pauseBanner">
+ <div class="pauseCard">
+  <h2>⏸ Game Paused</h2>
+  <p>Chai tapri ruki hui hai. Wapas shuru karne ke liye Resume dabao.</p>
+  <div class="pbtns">
+   <button class="btnPrimary" id="bannerResume">▶ RESUME GAME</button>
+   <button class="btnSecondary" id="bannerSettings">⚙️ SETTINGS</button>
+   <button class="btnDanger" id="bannerExit">🚪 EXIT TO MENU</button>
+  </div>
+ </div>
+</div>
+<div id="settingsModal">
+ <div class="setCard">
+  <div class="setHead">
+   <h2>⚙️ Settings</h2>
+   <button class="setClose" id="setClose" aria-label="Close">✕</button>
+  </div>
+  <div class="setQuick">
+   <button class="btnPrimary" id="setResume">▶ RESUME</button>
+   <button class="btnSecondary" id="setPause">⏸ PAUSE</button>
+  </div>
+  <div class="setList">
+   <div class="setRow"><span>⚡ Auto-Serve &amp; Clean</span><button class="setTog" id="setAutoServe">ON</button></div>
+   <div class="setRow"><span>🔊 Sound Effects</span><button class="setTog" id="setSound">ON</button></div>
+   <div class="setRow"><span>✨ Graphics &amp; Shadows</span><button class="setTog" id="setGfx">HIGH</button></div>
+   <div class="setRow"><span>🌓 Day-Night Cycle</span><button class="setTog" id="setDay">AUTO</button></div>
+   <div class="setRow"><span>🧭 Off-Screen Alerts</span><button class="setTog" id="setEdges">ON</button></div>
+   <div class="setRow"><span>😊 Customer Emojis</span><button class="setTog" id="setEmoji">ON</button></div>
+   <div class="setRow"><span>🎥 Auto Camera Zoom</span><button class="setTog" id="setZoom">ON</button></div>
+  </div>
+  <div class="setFoot">
+   <button class="btnDanger" id="setExit">🚪 EXIT TO MENU</button>
+   <button class="btnSecondary" id="reset">↻ RESET DATA</button>
+  </div>
+ </div>
+</div>
+<div id="achModal">
+ <div class="achCard">
+  <div class="setHead">
+   <h2>🏆 Achievements</h2>
+   <button class="setClose" id="achClose" aria-label="Close">✕</button>
+  </div>
+  <div id="achStatus" class="achStatus locked">Level 1 Goals complete karo!</div>
+  <div class="achSec"><span id="achLevelTitle">🎯 Level 1 Unlock Goals</span><span id="achLevelCount">0/3</span></div>
+  <div id="achLevelList"></div>
+  <div class="achSec"><span>🏅 Bonus Empire Achievements</span><span id="achBonusCount">0/11</span></div>
+  <div id="achBonusList"></div>
+  <div class="achSec"><span>📊 Empire Stats</span><span id="achPlayTime">0m 0s</span></div>
+  <div id="achStatsGrid" class="statsGrid"></div>
+ </div>
+</div>
+<div id="overlay"><div class="panel"><h1>☕ Chai Tapri Empire</h1><p>1 chhote table (2 chairs) se apna business shuru karo! Floor par bane <b>Blueprints</b> par khade hote hi naye tables aur upgrades automatically khul jayenge.</p><p><b>v6 Features:</b> Hands-free <b>Auto-Serve &amp; Clean</b>, <b>📸 Food Vloggers</b> (Viral Trend +35%), <b>💰 Cash Register Tip Jar</b>, aur kisi bhi unlocked wing ke liye <b>Per-Area Worker Hiring</b>!</p><button id="start">START GAME</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+<script>
+(()=>{
+const host=document.getElementById('game');
+if(!window.THREE){document.getElementById('task').textContent='3D engine load nahi hua. Internet connection check karke page reload karein.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ed4d2);scene.fog=new THREE.Fog(0x9ed4d2,58,125);
+const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,140);camera.position.set(0,25,27);camera.lookAt(0,0,1.2);
+function fitCamera(){const a=innerWidth/innerHeight,h=Math.max(14,8.6/a);camera.left=-h*a;camera.right=h*a;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix()}fitCamera();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xfff3d8,0x637b75,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffedc5,2.2);sun.position.set(-5,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun,sun.target);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const M={grass:mat(0x75b86d),tile:mat(0xe8c77f),tile2:mat(0xf5dda0),red:mat(0x9e2935),wood:mat(0x9a603b),wood2:mat(0xc98b55),cream:mat(0xffe7b4),blue:mat(0x377caa),dark:mat(0x453337),skin:mat(0xf1b77f),hair:mat(0x382a28),white:mat(0xfff6e4),gold:mat(0xf6bd45),green:mat(0x43894d),tea:mat(0x9b5428),samosa:mat(0xe0a030),bun:mat(0xd9a566),coffee:mat(0x6b4430),clay:mat(0xb4532a),steel:new THREE.MeshStandardMaterial({color:0xc9d2d9,roughness:.32,metalness:.55}),binBody:mat(0x4d5963,.55),binRed:mat(0xd94b3d,.5)};
+function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(rt,rb,h,material,x,y,z,parent=scene,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(r,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function plane(w,d,material,x,y,z){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
+function noShadow(o){o.castShadow=false;return o}
+
+function tilePlane(x0,x1,z0,z1,c1,c2){const cv=document.createElement('canvas');cv.width=cv.height=2;const g=cv.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,2,2);g.fillStyle=c2;g.fillRect(0,0,1,1);g.fillRect(1,1,1,1);const t=new THREE.CanvasTexture(cv);t.magFilter=t.minFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((x1-x0)/2,(z1-z0)/2);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),new THREE.MeshStandardMaterial({map:t,roughness:.85}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,-.012,(z0+z1)/2);m.receiveShadow=true;scene.add(m)}
+plane(58,52,M.grass,0,-.14,4);
+tilePlane(-7,7,-7,7,'#e8c77f','#f5dda0');
+
+// Enclosed chai shop: solid side walls + back wall, wide open entrance
+const wallMat=mat(0xd9b58a),wallTrim=mat(0x6d4030),wallGlass=new THREE.MeshStandardMaterial({color:0x9bd5df,roughness:.35,emissive:0xffd27a,emissiveIntensity:0});
+const wallObs=[],doors={},backWalls=[];
+function wallSeg(w,d,x,z,live){const m=box(w,2.9,d,wallMat,x,1.45,z);(live?obstacles:wallObs).push({x,z,hx:w/2,hz:d/2});return m}
+function doorFill(k,w,d,x,z){const m=box(w,2.9,d,wallMat,x,1.45,z),o={x,z,hx:w/2,hz:d/2};wallObs.push(o);doors[k]={m,o}}
+for(const sx of [-1,1]){wallSeg(.28,4.6,sx*7.05,-4.8);wallSeg(.28,4.6,sx*7.05,4.8);doorFill(sx<0?'L':'R',.28,5,sx*7.05,0)}
+backWalls.push(wallSeg(10.65,.28,-1.825,-7.05),wallSeg(.7,.28,6.85,-7.05));doorFill('B',3,.28,5,-7.05);
+box(.22,.28,14.2,wallTrim,-7.05,2.85,0);box(.22,.28,14.2,wallTrim,7.05,2.85,0);
+const backTrim=box(14.3,.22,.24,wallTrim,0,2.92,-7.05);
+for(const z of [-4.4,5.0]){
+ box(.045,1.15,1.8,wallGlass,-6.89,1.75,z);
+ box(.045,1.15,1.8,wallGlass,6.89,1.75,z);
+}
+box(.08,.55,4.8,M.red,-6.86,2.55,-.2);
+box(.08,.55,4.8,M.red,6.86,2.55,-.2);
+
+// --- MINI CITY ENVIRONMENT ---
+const asphalt=mat(0x41494e),sidewalk=mat(0xc9c4b6),lineMat=mat(0xf7e8b2),windowMat=new THREE.MeshStandardMaterial({color:0x8ed0d8,roughness:.35,emissive:0xffd27a,emissiveIntensity:0}),roofMat=mat(0x5a626b);
+plane(48,5.2,asphalt,0,-.055,18.2);
+plane(48,1.15,sidewalk,0,-.025,15.05);
+plane(48,1.15,sidewalk,0,-.025,21.35);
+for(let x=-22;x<=22;x+=4) box(2.0,.025,.12,lineMat,x,.005,18.2);
+box(48,.12,.16,M.white,0,.04,15.62);
+box(48,.12,.16,M.white,0,.04,20.78);
+const lampBulb=new THREE.MeshStandardMaterial({color:0xf6bd45,emissive:0xffc04d,emissiveIntensity:0});
+function streetLamp(x,z){
+  cyl(.075,.09,2.7,M.dark,x,1.32,z);
+  box(.75,.09,.12,M.dark,x+.28,2.62,z);
+  noShadow(sphere(.18,lampBulb,x+.58,2.55,z)).scale.set(1,.65,.75);
+}
+for(let x=-20;x<=20;x+=8){streetLamp(x,15.15);streetLamp(x,20.9)}
+function cityBuilding(x,z,w,d,h,color,sign){
+  const wall=mat(color),door=mat(0x5a4034);
+  box(w,h,d,wall,x,h/2-.08,z);
+  box(w+.18,.22,d+.18,roofMat,x,h+.02,z);
+  const floors=Math.max(1,Math.floor((h-.8)/1.35));
+  for(let f=0;f<floors;f++){
+    const y=.8+f*1.25;
+    for(let wx of [-w*.28,w*.28]){
+      box(w*.23,.62,.055,windowMat,x+wx,y,z-d/2-.035);
+      box(w*.25,.07,.08,M.white,x+wx,y-.36,z-d/2-.04);
+    }
+  }
+  box(w*.25,1.45,.08,door,x,.68,z-d/2-.06);
+  if(sign){
+    box(w*.72,.36,.12,M.red,x,h*.58,z-d/2-.12);
+    box(w*.65,.22,.035,M.gold,x,h*.58,z-d/2-.20);
+  }
+}
+cityBuilding(-17,26,5.2,4.8,6.5,0xe5b77d,true);
+cityBuilding(-9.5,26,5.0,4.8,8.2,0xd78f76,false);
+cityBuilding(-2,26,5.3,4.8,5.8,0x9bb9a0,true);
+cityBuilding(6,26,5.5,4.8,7.4,0x8faecb,true);
+cityBuilding(14.5,26,5.2,4.8,6.2,0xe0c98e,false);
+function streetTree(x,z){
+  cyl(.16,.22,1.5,M.wood,x,.72,z);
+  const crown=sphere(.78,M.green,x,1.85,z);crown.scale.set(1,1.15,1);
+  box(1.05,.22,1.05,M.wood2,x,.11,z);
+}
+for(let x=-19;x<=19;x+=6){streetTree(x,21.45)}
+const scooter=new THREE.Group();
+cyl(.27,.27,.12,M.dark,-.48,.28,0,scooter);cyl(.27,.27,.12,M.dark,.48,.28,0,scooter);
+box(.85,.35,.34,M.red,0,.62,0,scooter);box(.28,.55,.28,M.dark,.28,.95,0,scooter);
+scooter.position.set(16,0,15.05);scene.add(scooter);
+
+// Main chai counter & back counter
+box(7,.75,1.15,M.red,0,.38,-3.8);box(7.05,.13,1.2,M.wood2,0,.82,-3.8);
+box(2.2,1.25,.85,M.wood,0,.65,-5.1);box(2.3,.12,.95,M.gold,0,1.32,-5.1);
+const prepRing=new THREE.Mesh(new THREE.TorusGeometry(.68,.06,8,32),new THREE.MeshBasicMaterial({color:0x6dff8e,transparent:true,opacity:.85}));prepRing.rotation.x=Math.PI/2;prepRing.position.set(0,.06,-2.9);scene.add(prepRing);
+
+// Tables & chairs (built dynamically per unlocked table + level 1/2/3 visuals)
+const velvetMat=mat(0x7c1c2c,.65),goldMetal=new THREE.MeshStandardMaterial({color:0xffcf52,roughness:.3,metalness:.55}),cushionMat=mat(0xfff1cf,.8);
+function buildTableVisual(x,z,tLv,umb){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const legM=tLv>=3?goldMetal:M.wood,topM=tLv>=3?velvetMat:M.wood2;
+ box(1.8,.16,1.2,topM,0,.8,0,g);
+ for(const dx of [-.74,.74])for(const dz of [-.4,.4])box(.12,.78,.12,legM,dx,.38,dz,g);
+ if(tLv>=2){
+  box(1.88,.05,1.28,goldMetal,0,.86,0,g);
+  box(.52,.02,.52,tLv>=3?goldMetal:M.cream,0,.9,0,g);
+ }
+ if(tLv>=3){
+  cyl(.08,.1,.18,goldMetal,0,.99,0,g,10);
+  sphere(.1,M.red,0,1.12,0,g);
+ }
+ for(const [dx,rot] of [[-1.16,Math.PI/2],[1.16,-Math.PI/2]]){
+  const cg=new THREE.Group();cg.position.set(dx,0,0);cg.rotation.y=rot;
+  const cm=tLv>=3?velvetMat:M.red;
+  box(.68,.18,.66,cm,0,.38,0,cg);
+  box(.68,.8,.13,cm,0,.78,-.3,cg);
+  if(tLv>=2){
+   box(.6,.07,.58,tLv>=3?goldMetal:cushionMat,0,.49,.02,cg);
+   box(.72,.07,.16,goldMetal,0,1.18,-.3,cg);
+  }
+  g.add(cg);
+ }
+ if(umb){cyl(.04,.04,2.2,M.dark,0,1.1,0,g,6);cyl(.02,1.25,.4,tLv>=3?goldMetal:M.red,0,2.4,0,g,10)}
+ scene.add(g);
+ return g;
+}
+function plant(x,z){cyl(.25,.32,.4,M.wood,x,.18,z);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let leaf=sphere(.28,M.green,x+Math.cos(a)*.25,.55,z+Math.sin(a)*.25);leaf.scale.set(1,.35,1)}}
+plant(-6,-5);plant(6,-5);plant(-6,5.5);plant(6,5.5);
+box(.7,.55,.55,M.blue,2.8,.45,-3.7);box(.48,.12,.3,M.dark,2.8,.79,-3.7);
+
+// Character factory
+const G={body:new THREE.CapsuleGeometry(.28,.42,4,8),head:new THREE.SphereGeometry(.25,16,12),hair:new THREE.SphereGeometry(.26,16,12),eye:new THREE.SphereGeometry(.035,8,6),foot:new THREE.CylinderGeometry(.12,.12,.12,12),hb:new THREE.CylinderGeometry(.29,.29,.12,12),ht:new THREE.SphereGeometry(.22,12,8),apron:new THREE.BoxGeometry(.38,.42,.08)};
+const IG={chaiCup:new THREE.CylinderGeometry(.095,.12,.18,12),chaiRim:new THREE.CylinderGeometry(.105,.105,.025,12),plate:new THREE.CylinderGeometry(.17,.17,.03,12),sam1:new THREE.CylinderGeometry(0,.14,.17,3),sam2:new THREE.CylinderGeometry(0,.1,.13,3),bunBody:new THREE.SphereGeometry(.12,12,10),bunCream:new THREE.BoxGeometry(.14,.03,.1),cofCup:new THREE.CylinderGeometry(.09,.075,.22,12),cofFoam:new THREE.CylinderGeometry(.092,.092,.05,12),cofStraw:new THREE.CylinderGeometry(.012,.012,.14,6),tanPot:new THREE.SphereGeometry(.14,12,10),tanRim:new THREE.CylinderGeometry(.09,.11,.05,12),trayBase:new THREE.BoxGeometry(.52,.045,.52),workerTrayBase:new THREE.BoxGeometry(.38,.035,.22),cashBrick:new THREE.BoxGeometry(.32,.07,.18)};
+const sharedGeo=new Set([...Object.values(G),...Object.values(IG)]),shirtM={};
+const shirtMat=c=>shirtM[c]||(shirtM[c]=mat(c));
+function part(g,m,x,y,z,p,cast){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!!cast;p.add(o);return o}
+function character(shirt=0x2877bd,hat=false){const g=new THREE.Group(),body=part(G.body,shirtMat(shirt),0,.62,0,g,1),head=part(G.head,M.skin,0,1.25,0,g,1),hair=part(G.hair,M.hair,0,1.43,-.035,g);hair.scale.set(1,.48,1);const eyeL=part(G.eye,M.dark,-.09,1.26,.22,g),eyeR=part(G.eye,M.dark,.09,1.26,.22,g),footL=part(G.foot,M.dark,-.13,.12,0,g),footR=part(G.foot,M.dark,.13,.12,0,g);let hatTop=null,hatBase=null;if(hat){hatBase=part(G.hb,M.white,0,1.57,0,g);hatTop=part(G.ht,M.white,0,1.68,0,g)}g.userData.body=body;g.userData.parts={head,hair,eyeL,eyeR,footL,footR,hatBase,hatTop};return g}
+function setSeatedPose(g,seated){const p=g.userData.parts;if(!p||g.userData.seated===seated)return;const shift=seated ? 0.22 : 0;g.userData.body.position.y=seated ? 0.9 : 0.62;p.head.position.y=1.25+shift;p.hair.position.y=1.43+shift;p.eyeL.position.y=1.26+shift;p.eyeR.position.y=1.26+shift;p.footL.visible=!seated;p.footR.visible=!seated;if(p.glass)p.glass.position.y=1.27+shift;if(p.star)p.star.position.y=2.66+shift;if(p.camHalo)p.camHalo.position.y=2.72+shift;if(p.hatBase)p.hatBase.position.y=1.57+shift;if(p.hatTop)p.hatTop.position.y=1.68+shift;g.userData.seated=seated}
+
+// Ambient street pedestrians
+const streetNPCs=[];
+const npcShirts=[0x3c7caa,0x58a36b,0xc96e52,0x9a76b8,0xd3a347,0x426078];
+for(let i=0;i<6;i++){
+  const npc=character(npcShirts[i],i===2);
+  npc.position.set(-17+i*6.4,0,21.2+(i%2)*.42);
+  npc.rotation.y=(i%2?1:-1)>0?Math.PI/2:-Math.PI/2;scene.add(npc);
+  streetNPCs.push({mesh:npc,from:-19+i*1.2,to:19-i*.8,speed:(i%2?1:-1)*(0.55+(i%3)*.16),z:21.2+(i%2)*.42});
+}
+
+const tablePos=[];
+const obstacles=[
+ ...wallObs,
+ {x:0,z:-3.8,hx:3.72,hz:.78},{x:0,z:-5.1,hx:1.25,hz:.58},{x:2.8,z:-3.7,hx:.48,hz:.43},
+ ...[[-6,-5],[6,-5],[-6,5.5],[6,5.5]].map(([x,z])=>({x,z,hx:.4,hz:.4}))
+];
+function blocked(x,z){const r=.39;if(!inPlayableArea(x,z,false))return true;return obstacles.some(o=>x+r>o.x-o.hx&&x-r<o.x+o.hx&&z+r>o.z-o.hz&&z-r<o.z+o.hz)}
+const player=character(0x2477c8,true);player.position.set(2,0,1.7);scene.add(player);
+
+// Saved progression and upgrades
+const SAVE_KEY='chaiTapriEmpireSave';
+const SHOPCOST={1:150,2:450,3:1200,4:3000,5:3000};
+const MAX_STALL_STOCK=20;
+const MENU_COSTS=[140,280,460,700,1000];
+let money=0,served=0,level=1,upgradeCost=150,speedLevel=0,carryLevel=0,workerCount=0,stoveLevel=0,menuLevel=0,wSpeed=0,w2cup=false;
+let workerAreas=[],selectedHireArea=0,tipJarCash=0;
+let savedTableStates=null,stallLevels=[1,1,1,1,1],claimedAch=new Set(),levelGoalsNotified=0;
+let stats={cleaned:0,vips:0,maxCombo:0,vloggers:0,totalEarned:0,jarCollected:0,playSec:0};
+const SETTINGS_KEY='chaiTapriEmpireSettings';
+let resetting=false,paused=true,started=false,settingsOpen=false,carried=[];
+let soundOn=true,highGfx=true,dayCycleOn=true,edgeAlertsOn=true,emojisOn=true,autoZoomOn=true,autoServeOn=true;
+try{
+ const sv=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
+ if(sv){
+  if(typeof sv.soundOn==='boolean')soundOn=sv.soundOn;
+  if(typeof sv.highGfx==='boolean')highGfx=sv.highGfx;
+  if(typeof sv.dayCycleOn==='boolean')dayCycleOn=sv.dayCycleOn;
+  if(typeof sv.edgeAlertsOn==='boolean')edgeAlertsOn=sv.edgeAlertsOn;
+  if(typeof sv.emojisOn==='boolean')emojisOn=sv.emojisOn;
+  if(typeof sv.autoZoomOn==='boolean')autoZoomOn=sv.autoZoomOn;
+  if(typeof sv.autoServeOn==='boolean')autoServeOn=sv.autoServeOn;
+ }
+}catch(e){}
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({soundOn,highGfx,dayCycleOn,edgeAlertsOn,emojisOn,autoZoomOn,autoServeOn}))}catch(e){}}
+function applyGraphics(){
+ renderer.shadowMap.enabled=highGfx;
+ renderer.shadowMap.autoUpdate=highGfx;
+ sun.castShadow=highGfx;
+ renderer.setPixelRatio(highGfx?Math.min(devicePixelRatio,1.7):1);
+ renderer.setSize(innerWidth,innerHeight);
+ scene.traverse(o=>{
+  if(!o.material)return;
+  const ms=Array.isArray(o.material)?o.material:[o.material];
+  for(const m of ms)m.needsUpdate=true;
+ });
+ if(highGfx)renderer.shadowMap.needsUpdate=true;
+ else if(sun.shadow&&sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+}
+applyGraphics();
+try{
+ const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+ if(v){
+  money=Math.max(0,+v.money||0);
+  served=Math.max(0,+v.served||0);
+  level=Math.min(5,Math.max(1,+v.level||1));
+  speedLevel=Math.min(5,Math.max(0,+v.speedLevel||0));
+  if(v.carryLevel!=null)carryLevel=Math.min(5,Math.max(0,Math.floor(+v.carryLevel)||0));
+  else if(v.trayLevel!=null)carryLevel=Math.min(5,Math.max(0,(Math.floor(+v.trayLevel)||1)-1));
+  workerCount=v.workerCount!=null?Math.max(0,Math.floor(+v.workerCount)||0):((v.helperHired?1:0)+(v.staffHired?1:0));
+  stoveLevel=Math.min(5,Math.max(0,+v.stoveLevel||0));
+  menuLevel=Math.min(5,Math.max(0,Math.floor(+v.menuLevel)||0));
+  wSpeed=Math.min(5,Math.max(0,+v.wSpeed||0));
+  w2cup=!!v.w2cup;
+  tipJarCash=Math.max(0,Math.floor(+v.tipJarCash)||0);
+  if(Array.isArray(v.workerAreas)){
+   const cnt=[0,0,0,0,0];
+   for(const a of v.workerAreas){
+    const ai=Math.floor(+a);
+    if(ai>=0&&ai<level&&cnt[ai]<4){workerAreas.push(ai);cnt[ai]++}
+   }
+  }
+  if(v.tableStates&&typeof v.tableStates==='object')savedTableStates=v.tableStates;
+  if(Array.isArray(v.stallLevels))for(let i=0;i<5;i++)stallLevels[i]=Math.min(5,Math.max(1,Math.floor(+v.stallLevels[i])||1));
+  if(Array.isArray(v.claimedAch))claimedAch=new Set(v.claimedAch);
+  if(v.stats&&typeof v.stats==='object'){
+   stats.cleaned=Math.max(0,+v.stats.cleaned||0);
+   stats.vips=Math.max(0,+v.stats.vips||0);
+   stats.maxCombo=Math.max(0,+v.stats.maxCombo||0);
+   stats.vloggers=Math.max(0,+v.stats.vloggers||0);
+   stats.totalEarned=Math.max(0,+v.stats.totalEarned||0);
+   stats.jarCollected=Math.max(0,+v.stats.jarCollected||0);
+   stats.playSec=Math.max(0,+v.stats.playSec||0);
+  }
+  if(v.levelGoalsNotified)levelGoalsNotified=Math.max(0,+v.levelGoalsNotified||0);
+ }
+}catch(e){}
+workerCount=Math.min(workerCount,Math.min(5,level)*4);
+if(!workerAreas.length&&workerCount>0){for(let i=0;i<workerCount;i++)workerAreas.push(Math.min(level-1,i>>2))}
+else workerCount=workerAreas.length;
+upgradeCost=SHOPCOST[level];
+function addMoney(amt){const v=Math.round(amt);money+=v;if(v>0)stats.totalEarned+=v;return v}
+function maxCarry(){return 5+carryLevel*3}
+function machineInterval(ai=0){
+ const ml=(AREAS[ai]&&AREAS[ai].machLv)||stallLevels[ai]||1;
+ return Math.max(.35,(1.8-stoveLevel*.22)*Math.pow(.85,ml-1));
+}
+function saveProgress(){
+ if(resetting)return;
+ const ts={};for(const t of TABLE_SLOTS)ts[t.id]=t.lv;
+ const sl=AREAS.map((a,i)=>a.machLv||stallLevels[i]||1);
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({money,served,level,upgradeCost,speedLevel,carryLevel,trayLevel:carryLevel+1,workerCount,workerAreas,stoveLevel,menuLevel,wSpeed,w2cup,tipJarCash,tableStates:ts,stallLevels:sl,claimedAch:[...claimedAch],stats,levelGoalsNotified}))}catch(e){}
+}
+
+// Sound effects
+let audioCtx=null;
+function playSound(kind,pitch=1){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime;
+  const tone=(type,f0,f1,dt,vol,off=0)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.connect(g);g.connect(audioCtx.destination);
+   o.type=type;o.frequency.setValueAtTime(f0,t+off);
+   if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+off+dt*.85);
+   g.gain.setValueAtTime(.0001,t+off);g.gain.exponentialRampToValueAtTime(vol,t+off+.02);g.gain.exponentialRampToValueAtTime(.0001,t+off+dt);
+   o.start(t+off);o.stop(t+off+dt+.02);
+  };
+  if(kind==='pour')tone('sine',580,760,.13,.07);
+  else if(kind==='trash')tone('sawtooth',240,85,.22,.09);
+  else if(kind==='tip')tone('sine',1280,1780,.24,.085,.12);
+  else if(kind==='build')tone('triangle',340,760,.24,.13);
+  else if(kind==='jar'){tone('sine',980,1240,.14,.09,0);tone('sine',1240,1560,.14,.09,.07);tone('sine',1560,1980,.2,.1,.14)}
+  else if(kind==='viral'||kind==='levelup'){[523,659,784,1046].forEach((f,i)=>tone('triangle',f,f*1.04,.22,.11,i*.08))}
+  else if(kind==='ach'){[660,880,1320].forEach((f,i)=>tone('sine',f,f,.18,.11,i*.09))}
+  else if(kind==='upgrade')tone('triangle',520,980,.26,.11);
+  else tone('triangle',840*pitch,1280*pitch,.26,.11);
+ }catch(e){}
+}
+
+// Item meshes & player tray stack (handles 5 to 20 items cleanly)
+const handTray=new THREE.Group();handTray.position.set(.34,.88,.34);player.add(handTray);
+const cupMat=mat(0x9b5428),rimMat=mat(0xffe7b4);
+function itemMesh(k){const g=new THREE.Group();
+ if(k==='chai'){part(IG.chaiCup,cupMat,0,.09,0,g,1);part(IG.chaiRim,rimMat,0,.19,0,g,0)}
+ else if(k==='samosa'){part(IG.plate,M.white,0,.015,0,g,1);part(IG.sam1,M.samosa,0,.115,0,g,1).rotation.y=.5;part(IG.sam2,M.samosa,.08,.1,.06,g,1).rotation.y=1.2}
+ else if(k==='bun'){part(IG.plate,M.white,0,.015,0,g,1);part(IG.bunBody,M.bun,0,.12,0,g,1).scale.set(1.2,.8,1.2);part(IG.bunCream,M.cream,0,.21,0,g,0)}
+ else if(k==='coffee'){part(IG.cofCup,M.coffee,0,.11,0,g,1);part(IG.cofFoam,M.cream,0,.235,0,g,0);part(IG.cofStraw,M.white,.03,.28,0,g,0)}
+ else{part(IG.tanPot,M.clay,0,.14,0,g,1).scale.set(1,.9,1);part(IG.tanRim,M.dark,0,.28,0,g,0)}
+ return g}
+function clearGroup(h){while(h.children.length){const o=h.children[0];h.remove(o);disposeTree(o)}}
+function drawTray(){
+ clearGroup(handTray);
+ const n=carried.length;if(!n)return;
+ if(n>1)part(IG.trayBase,M.dark,0,.03,0,handTray,1);
+ carried.forEach((k,i)=>{
+  const m=itemMesh(k);
+  if(n===1){m.position.set(0,.04,0);m.scale.setScalar(.95)}
+  else{
+   const col=i%2,row=Math.floor(i/2)%2,layer=Math.floor(i/4);
+   m.position.set((col-.5)*.22,.055+layer*.2,(row-.5)*.22);
+   m.scale.setScalar(.72);
+  }
+  handTray.add(m);
+ });
+}
+
+const customers=[],customerColors=[0x277aab,0x3c9a63,0xd66a54,0x8e65a9,0xd19a36,0x394b69];
+const seats=[];
+const workers=[];
+
+// VIP & Food Vlogger ornaments (raised above patience bar at y=2.42)
+const vipG={glass:new THREE.BoxGeometry(.4,.08,.05),star:new THREE.OctahedronGeometry(.15),ring:new THREE.TorusGeometry(.18,.035,8,18),lens:new THREE.SphereGeometry(.08,10,8)};
+Object.values(vipG).forEach(g=>sharedGeo.add(g));
+const vloggerMat=new THREE.MeshStandardMaterial({color:0xff66dd,emissive:0xc928ff,emissiveIntensity:1.2,roughness:.3});
+const vloggerLensMat=new THREE.MeshStandardMaterial({color:0x70f5ff,emissive:0x1ec8ff,emissiveIntensity:1.5,roughness:.2});
+function vipLook(c){const p=c.userData.parts;p.glass=part(vipG.glass,M.dark,0,1.27,.23,c);p.star=part(vipG.star,M.gold,0,2.66,0,c);c.userData.star=p.star}
+function vloggerLook(c){const p=c.userData.parts;p.glass=part(vipG.glass,M.dark,0,1.27,.23,c);const halo=new THREE.Group();halo.position.set(0,2.72,0);part(vipG.ring,vloggerMat,0,0,0,halo);part(vipG.lens,vloggerLensMat,0,0,0,halo);c.add(halo);p.camHalo=halo;c.userData.camHalo=halo}
+
+let combo=0,rushT=0,rushCD=90,viralT=0,spawnN=0,nextVip=7+Math.floor(Math.random()*5),vloggerN=0,nextVlogger=10+Math.floor(Math.random()*5),cyc=0,steamT=0,edgeT=0,pickupCD=0,autoServeCD=0;
+
+// Steam particles (expanded pool of 48 spheres)
+const steamGeo=new THREE.SphereGeometry(.09,6,5),steamP=[],steamSrc=[{x:0,y:2.15,z:-5.1,ttl:1e9}];
+for(let i=0;i<48;i++){const m=new THREE.Mesh(steamGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);steamP.push({mesh:m,life:0})}
+function addSteam(x,y,z,ttl){steamSrc.push({x,y,z,ttl})}
+
+// Dirty tables
+const dirty=[],dirtyGeo=new THREE.SphereGeometry(.09,8,6),dirtyMat=new THREE.MeshBasicMaterial({color:0xffe16b,transparent:true,opacity:.8});
+function makeDirty(c){c.slotFreed=true;if(!c.tableCup){occupied.delete(c.slot);return}const ind=new THREE.Mesh(dirtyGeo,dirtyMat);ind.position.set(c.tableCup.position.x,1.3,c.tableCup.position.z);scene.add(ind);dirty.push({slot:c.slot,area:c.area||0,seatX:c.seatX,seatZ:c.seatZ,mesh:c.tableCup,ind,claim:null,done:false});c.tableCup=null}
+function cleanTable(d,byPlayer){if(d.done)return;d.done=true;scene.remove(d.mesh);disposeTree(d.mesh);scene.remove(d.ind);const idx=dirty.indexOf(d);if(idx>=0)dirty.splice(idx,1);occupied.delete(d.slot);addMoney(5);stats.cleaned++;playSound('coin');showReward(5,{x:d.seatX,z:d.seatZ});if(byPlayer)toast('🧽 Table saaf! +₹5');checkAchievements();updateUI()}
+function nearDirty(p,r){let b=null,bd=r;for(const d of dirty){const k=Math.hypot(p.x-d.seatX,p.z-d.seatZ);if(k<bd){bd=k;b=d}}return b}
+function pickDirty(w){for(const d of dirty){if(d.claim||d.done||d.area!==w.area)continue;d.claim=w;return d}return null}
+
+// Trash bins in every shop area (hands-free auto-clear)
+const trashBins=[],trashRingGeo=new THREE.TorusGeometry(.72,.048,8,28),trashRingMat=new THREE.MeshBasicMaterial({color:0xff6652,transparent:true,opacity:.85});
+function makeTextSprite(text,bg,fg,w=256,h=80,sx=1.35,sy=.42){
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const cx=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ spr.scale.set(sx,sy,1);
+ spr.userData={cv,cx,tex,bg,fg};
+ drawTextSprite(spr,text,bg,fg);
+ return spr;
+}
+function drawTextSprite(spr,text,bg,fg){
+ const {cv,cx,tex}=spr.userData;if(!cx)return;
+ cx.clearRect(0,0,cv.width,cv.height);
+ cx.fillStyle=bg||spr.userData.bg;
+ cx.beginPath();if(cx.roundRect)cx.roundRect(8,8,cv.width-16,cv.height-16,18);else cx.rect(8,8,cv.width-16,cv.height-16);cx.fill();
+ cx.lineWidth=4;cx.strokeStyle='#ffe16b';cx.stroke();
+ cx.font='bold 38px system-ui';cx.textAlign='center';cx.textBaseline='middle';
+ cx.fillStyle=fg||spr.userData.fg;
+ cx.fillText(text,cv.width/2,cv.height/2+2);
+ tex.needsUpdate=true;
+}
+function buildTrashBin(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cyl(.3,.24,.68,M.binBody,0,.34,0,g,14);
+ cyl(.32,.32,.07,M.binRed,0,.67,0,g,14);
+ const lid=new THREE.Group();lid.position.set(0,.71,-.24);
+ cyl(.31,.33,.06,M.binRed,0,.03,.24,lid,14);
+ box(.16,.06,.05,M.steel,0,.08,.24,lid);
+ g.add(lid);
+ const ring=new THREE.Mesh(trashRingGeo,trashRingMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.05,0);g.add(ring);
+ const tag=makeTextSprite('🗑 TRASH','rgba(120,24,24,.9)','#fff2d4',220,70,1.05,.34);
+ tag.position.set(0,1.35,0);g.add(tag);
+ obstacles.push({x,z,hx:.36,hz:.36});
+ trashBins.push({x,z,lid,ring,bounce:0});
+}
+
+// Areas, items & automatic machines
+const ITEMS={
+ chai:{p:12,icon:'☕',m:'tea'},
+ samosa:{p:20,icon:'🥟',m:'samosa'},
+ bun:{p:28,icon:'🥐',m:'bun'},
+ coffee:{p:38,icon:'🧋',m:'coffee'},
+ tandoori:{p:52,icon:'🫖',m:'clay'}
+};
+const AREAS=[
+ {item:'chai',name:'Chai',shirt:0x238b68,pick:[0,-2.5],upgPad:[-2.85,-2.55],trash:[-5.2,-3.5],homes:[[-4.5,5.6],[-1.5,5.6],[1.5,5.6],[4.5,5.6]]},
+ {item:'samosa',name:'Samosa',shirt:0xc2652b,stall:[-10.5,-6.2],upgPad:[-12.5,-4.65],trash:[-8.3,-5.6],homes:[[-13.2,-4.6],[-13.2,-1.2],[-13.2,2.2],[-13.2,5.4]]},
+ {item:'bun',name:'Bakery',shirt:0x1f8f9b,stall:[10.5,-6.2],upgPad:[12.5,-4.65],trash:[8.3,-5.6],homes:[[13.2,-4.6],[13.2,-1.2],[13.2,2.2],[13.2,5.4]]},
+ {item:'coffee',name:'Coffee',shirt:0x7a4aa8,stall:[9.3,8.0],upgPad:[7.4,9.55],trash:[6.2,8.2],homes:[[-10.2,8.0],[-10.2,10.2],[-10.2,12.4],[-3.2,9.6]]},
+ {item:'tandoori',name:'Tandoori',shirt:0x7a1f2e,stall:[0,-11.9],upgPad:[2.3,-10.35],trash:[-4.8,-11.6],homes:[[-3.2,-8.8],[-3.2,-11.8],[3.2,-11.8],[3.2,-8.8]]}
+];
+AREAS.forEach((a,i)=>{
+ a.idx=i;
+ if(a.stall)a.pick=[a.stall[0],a.stall[1]+1.55];
+ a.pickV=new THREE.Vector3(a.pick[0],0,a.pick[1]);
+ a.stock=0;a.prodT=0;a.machLv=stallLevels[i]||1;
+ a.stackGroup=null;a.badge=null;a.led=null;a.machHead=null;a.machDeco=null;a.machBody=null;
+});
+function stallUpgradeCost(ai,lv){const base=[60,150,280,460,720][ai]||60;return Math.round(base*Math.pow(1.9,lv-1)/5)*5}
+
+function refreshMachineDecor(a){
+ if(!a.machDeco)return;
+ clearGroup(a.machDeco);
+ const lv=a.machLv||1;
+ if(a.machBody)a.machBody.material=lv>=5?goldMetal:M.steel;
+ if(lv>=2){
+  box(.88,.08,.68,goldMetal,0,.04,0,a.machDeco);
+  box(.86,.06,.66,goldMetal,0,.72,0,a.machDeco);
+ }
+ if(lv>=3){
+  const glowM=new THREE.MeshStandardMaterial({color:0x52f2ff,emissive:0x1ec8ff,emissiveIntensity:1.3});
+  for(const sx of [-.43,.43])cyl(.045,.045,.66,glowM,sx,.38,0,a.machDeco,8);
+ }
+ if(lv>=4){
+  for(const sx of [-.24,.24])cyl(.11,.12,.22,goldMetal,sx,1.02,0,a.machDeco,10);
+ }
+ if(lv>=5){
+  noShadow(sphere(.12,new THREE.MeshStandardMaterial({color:0xffe478,emissive:0xffaa00,emissiveIntensity:1.5}),0,1.42,0,a.machDeco));
+ }
+}
+
+function buildAutoMachine(a,parent,mx,my,mz,rx,ry,rz,bx,by,bz){
+ const m=M[ITEMS[a.item].m];
+ const mg=new THREE.Group();mg.position.set(mx,my,mz);parent.add(mg);
+ a.machBody=box(.82,.72,.62,M.steel,0,.36,0,mg);
+ box(.74,.14,.56,M.dark,0,.76,0,mg);
+ const deco=new THREE.Group();mg.add(deco);a.machDeco=deco;
+ const head=new THREE.Group();head.position.set(0,.84,0);mg.add(head);
+ cyl(.26,.28,.38,m,0,.19,0,head,14);
+ cyl(.29,.29,.06,M.gold,0,.4,0,head,14);
+ box(.12,.18,.18,M.dark,0,-.34,.34,head);
+ const ledMat=new THREE.MeshStandardMaterial({color:0x44ff77,emissive:0x22dd55,emissiveIntensity:1.5});
+ noShadow(sphere(.065,ledMat,.27,.58,.32,mg));
+ const sg=new THREE.Group();sg.position.set(rx,ry,rz);parent.add(sg);
+ const badge=makeTextSprite(`${ITEMS[a.item].icon} 0/${MAX_STALL_STOCK}`,'rgba(28,36,42,.92)','#ffe4a1',260,78,1.5,.45);
+ badge.position.set(bx,by,bz);parent.add(badge);
+ a.machHead=head;a.led=ledMat;a.stackGroup=sg;a.badge=badge;a.pool=[];
+ for(let i=0;i<MAX_STALL_STOCK;i++){
+  const it=itemMesh(a.item);
+  const col=i%4,row=Math.floor(i/4)%2,layer=Math.floor(i/8);
+  it.position.set((col-1.5)*.22,layer*.2,(row-.5)*.22);
+  it.scale.setScalar(.72);
+  it.visible=false;
+  sg.add(it);
+  a.pool.push(it);
+ }
+ a.stock=5;a.prodT=0;
+ refreshMachineDecor(a);
+ refreshStallVisual(a);
+}
+
+function refreshStallVisual(a){
+ if(!a.stackGroup||!a.pool)return;
+ const n=a.stock;
+ for(let i=0;i<a.pool.length;i++)a.pool[i].visible=i<n;
+ if(a.badge){
+  const full=n>=MAX_STALL_STOCK,lv=a.machLv||1;
+  drawTextSprite(a.badge,`Lv${lv} ${ITEMS[a.item].icon} ${n}/${MAX_STALL_STOCK}`,full?'rgba(32,96,48,.94)':'rgba(28,36,42,.92)',full?'#d7ffdf':'#ffe4a1');
+ }
+ if(a.led){
+  if(n>=MAX_STALL_STOCK){a.led.color.set(0xffd24d);a.led.emissive.set(0xffaa00)}
+  else{a.led.color.set(0x44ff77);a.led.emissive.set(0x22dd55)}
+ }
+}
+
+// --- WALK-ON FLOOR BLUEPRINTS & UPGRADE PADS ---
+const floorPads=[],popAnims=[];
+const bpGhostMat=new THREE.MeshBasicMaterial({color:0x4ce4ff,transparent:true,opacity:.26,depthWrite:false});
+const bpWireMat=new THREE.MeshBasicMaterial({color:0x9df3ff,wireframe:true,transparent:true,opacity:.55});
+let padToastCD=0;
+
+function drawFloorPadCanvas(pad){
+ const {cv,cx,tex}=pad;if(!cx)return;
+ cx.clearRect(0,0,cv.width,cv.height);
+ const st=pad.style||'blue';
+ const bg=st==='gold'?'rgba(95,62,14,.86)':st==='green'?'rgba(18,74,46,.88)':st==='lock'?'rgba(110,28,34,.88)':'rgba(16,66,94,.86)';
+ const brd=st==='gold'?'#ffd861':st==='green'?'#6eff9c':st==='lock'?'#ff7b7b':'#5be9ff';
+ cx.fillStyle=bg;
+ cx.beginPath();if(cx.roundRect)cx.roundRect(10,10,cv.width-20,cv.height-20,24);else cx.rect(10,10,cv.width-20,cv.height-20);cx.fill();
+ cx.lineWidth=8;cx.strokeStyle=brd;cx.setLineDash(st==='blue'?[18,12]:[]);cx.stroke();cx.setLineDash([]);
+ cx.textAlign='center';cx.textBaseline='middle';
+ cx.font='bold 34px system-ui';cx.fillStyle='#ffffff';
+ cx.fillText(pad.line1||'',cv.width/2,cv.height*.35);
+ cx.font='bold 38px system-ui';cx.fillStyle=st==='lock'?'#ffd2a6':'#ffe46b';
+ cx.fillText(pad.line2||'',cv.width/2,cv.height*.71);
+ tex.needsUpdate=true;
+}
+
+function createFloorPad(opts){
+ const g=new THREE.Group();g.position.set(opts.x,.024,opts.z);scene.add(g);
+ const w=opts.w||1.55,d=opts.d||.92;
+ const cv=document.createElement('canvas');cv.width=320;cv.height=180;
+ const cx=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+ plate.rotation.x=-Math.PI/2;g.add(plate);
+ const fillMat=new THREE.MeshBasicMaterial({color:0x66ff99,transparent:true,opacity:.48,depthWrite:false});
+ const fillMesh=new THREE.Mesh(new THREE.PlaneGeometry(w*.92,d*.88),fillMat);
+ fillMesh.rotation.x=-Math.PI/2;fillMesh.position.y=.008;fillMesh.scale.x=.001;fillMesh.visible=false;g.add(fillMesh);
+ let ghost=null;
+ if(opts.ghostTable){
+  ghost=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.8,.16,1.2),bpGhostMat);top.position.set(0,.78,0);ghost.add(top);
+  const wire=new THREE.Mesh(new THREE.BoxGeometry(1.82,.18,1.22),bpWireMat);wire.position.set(0,.78,0);ghost.add(wire);
+  for(const sx of [-1.16,1.16]){
+   const ch=new THREE.Mesh(new THREE.BoxGeometry(.66,.46,.64),bpGhostMat);ch.position.set(sx,.42,0);ghost.add(ch);
+   const cw=new THREE.Mesh(new THREE.BoxGeometry(.68,.48,.66),bpWireMat);cw.position.set(sx,.42,0);ghost.add(cw);
+  }
+  g.add(ghost);
+ }
+ const pad={...opts,g,plate,fillMesh,fillMat,ghost,cv,cx,tex,prog:0,lockout:opts.lockout||0,requireExit:!!opts.requireExit,active:true};
+ drawFloorPadCanvas(pad);
+ floorPads.push(pad);
+ return pad;
+}
+
+function removeFloorPad(pad){
+ if(!pad||!pad.active)return;
+ pad.active=false;
+ scene.remove(pad.g);
+ pad.plate.geometry.dispose();pad.plate.material.dispose();pad.tex.dispose();
+ pad.fillMesh.geometry.dispose();pad.fillMat.dispose();
+ if(pad.ghost)pad.ghost.traverse(n=>{if(n.geometry)n.geometry.dispose()});
+ const i=floorPads.indexOf(pad);if(i>=0)floorPads.splice(i,1);
+}
+
+function showSpend(amount,x,z){
+ const cv=document.createElement('canvas');cv.width=240;cv.height=88;
+ const cx=cv.getContext('2d');if(!cx)return;
+ cx.font='bold 48px system-ui';cx.textAlign='center';cx.lineWidth=7;cx.strokeStyle='#3d1515';
+ cx.strokeText('-₹'+amount,120,58);cx.fillStyle='#ff8a7a';cx.fillText('-₹'+amount,120,58);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));
+ spr.position.set(x,2.2,z);spr.scale.set(1.5,.55,1);scene.add(spr);
+ floatingRewards.push({sprite:spr,life:1.1,maxLife:1.1});
+}
+
+// All 18 table slots across 5 areas (1 starter table + 2 chairs per area; rest start as floor blueprints!)
+const TABLE_SLOTS=[
+ {id:'t0_0',area:0,x:0,z:0,starter:true,buyCost:0,upgDz:1.16,umb:false},
+ {id:'t0_1',area:0,x:-4.5,z:-.1,starter:false,buyCost:35,upgDz:1.16,umb:false},
+ {id:'t0_2',area:0,x:4.5,z:-.1,starter:false,buyCost:55,upgDz:1.16,umb:false},
+ {id:'t0_3',area:0,x:-4.5,z:3.3,starter:false,buyCost:85,upgDz:1.16,umb:false},
+ {id:'t0_4',area:0,x:0,z:3.3,starter:false,buyCost:115,upgDz:1.16,umb:false},
+ {id:'t0_5',area:0,x:4.5,z:3.3,starter:false,buyCost:150,upgDz:1.16,umb:false},
+ {id:'t1_0',area:1,x:-10.5,z:-1.6,starter:true,buyCost:0,upgDz:1.16,umb:false},
+ {id:'t1_1',area:1,x:-10.5,z:1.8,starter:false,buyCost:140,upgDz:1.16,umb:false},
+ {id:'t1_2',area:1,x:-10.5,z:5.1,starter:false,buyCost:200,upgDz:1.16,umb:false},
+ {id:'t2_0',area:2,x:10.5,z:-1.6,starter:true,buyCost:0,upgDz:1.16,umb:false},
+ {id:'t2_1',area:2,x:10.5,z:1.8,starter:false,buyCost:260,upgDz:1.16,umb:false},
+ {id:'t2_2',area:2,x:10.5,z:5.1,starter:false,buyCost:340,upgDz:1.16,umb:false},
+ {id:'t3_0',area:3,x:6,z:11.3,starter:true,buyCost:0,upgDz:-1.14,umb:true},
+ {id:'t3_1',area:3,x:-7,z:9.15,starter:false,buyCost:480,upgDz:-1.12,umb:true},
+ {id:'t3_2',area:3,x:-7,z:11.75,starter:false,buyCost:620,upgDz:-1.12,umb:true},
+ {id:'t4_0',area:4,x:-8,z:-9.6,starter:true,buyCost:0,upgDz:-1.14,umb:false},
+ {id:'t4_1',area:4,x:8.5,z:-9.0,starter:false,buyCost:850,upgDz:1.12,umb:false},
+ {id:'t4_2',area:4,x:8.5,z:-11.7,starter:false,buyCost:1100,upgDz:1.12,umb:false}
+];
+for(const t of TABLE_SLOTS){
+ const sv=savedTableStates&&savedTableStates[t.id]!=null?Math.min(3,Math.max(0,Math.floor(+savedTableStates[t.id])||0)):null;
+ t.lv=sv!==null?sv:0;
+ t.mesh=null;t.pad=null;t.seatIndices=[];t.inited=false;
+}
+function tableUpgCost(t){
+ const base=[60,180,320,520,850][t.area]||60;
+ return t.lv===1?base:Math.round(base*2.3/5)*5;
+}
+function buildTableSlot(t,newLv,animatePop=false){
+ const firstBuild=t.lv===0;
+ t.lv=newLv;
+ if(t.mesh){scene.remove(t.mesh);disposeTree(t.mesh);t.mesh=null}
+ t.mesh=buildTableVisual(t.x,t.z,t.lv,t.umb);
+ if(animatePop){t.mesh.scale.setScalar(.22);popAnims.push({obj:t.mesh,t:0})}
+ if(firstBuild){
+  tablePos.push([t.x,t.z]);
+  obstacles.push({x:t.x,z:t.z,hx:.96,hz:.70},{x:t.x-1.16,z:t.z,hx:.38,hz:.38},{x:t.x+1.16,z:t.z,hx:.38,hz:.38});
+  const s1=seats.length;
+  seats.push({x:t.x-1.16,z:t.z,side:-1,area:t.area,tableSlot:t},{x:t.x+1.16,z:t.z,side:1,area:t.area,tableSlot:t});
+  t.seatIndices=[s1,s1+1];
+  // Safely step player AND any overlapping NPCs out of the new table footprint (away from the new upgrade pad!)
+  if(animatePop){
+   const spots=[[t.x,t.z-t.upgDz],[t.x,t.z+t.upgDz],[t.x-1.95,t.z],[t.x+1.95,t.z]];
+   const ents=[player,...workers.map(w=>w.mesh),...customers.filter(c=>c.state!=='waiting'&&c.state!=='served').map(c=>c.mesh)];
+   for(const e of ents){
+    if(Math.abs(e.position.x-t.x)<1.85&&Math.abs(e.position.z-t.z)<1.08){
+     const wa=Number.isInteger(e.userData.workerArea)?e.userData.workerArea:null;
+     let moved=false;
+     for(const [sx,sz] of spots){
+      if(inPlayableArea(sx,sz,e!==player)&&(wa===null||inWorkerArea(wa,sx,sz,.2))&&!blocked(sx,sz)){
+       e.position.x=sx;e.position.z=sz;moved=true;break;
+      }
+     }
+     if(!moved&&wa!==null){const w=workers.find(q=>q.mesh===e);if(w){e.position.x=w.home.x;e.position.z=w.home.z}}
+     if(e!==player&&e.userData.goal)routeTo(e,e.userData.goal);
+    }
+   }
+  }
+ }
+ if(t.pad){removeFloorPad(t.pad);t.pad=null}
+ if(t.lv<3){
+  const cost=tableUpgCost(t);
+  t.pad=createFloorPad({
+   type:'tableUpg',slot:t,x:t.x,z:t.z+t.upgDz,w:1.35,d:.68,r:.82,
+   style:'gold',line1:t.lv===1?'⬆ TBL LV2':'👑 TBL LV3',line2:'₹'+cost,
+   cost,lockout:animatePop?.65:0,requireExit:animatePop
+  });
+ }
+}
+function initAreaTables(ai){
+ for(const t of TABLE_SLOTS){
+  if(t.area!==ai||t.inited)continue;
+  t.inited=true;
+  if(t.lv===0&&t.starter)t.lv=1;
+  if(t.lv>=1){
+   const targetLv=t.lv;t.lv=0;
+   buildTableSlot(t,targetLv,false);
+  }else{
+   t.pad=createFloorPad({
+    type:'tableBuy',slot:t,x:t.x,z:t.z,w:2.35,d:1.38,r:1.35,
+    style:'blue',line1:'🪑 +TABLE',line2:'₹'+t.buyCost,
+    cost:t.buyCost,ghostTable:true
+   });
+  }
+ }
+}
+function initStallUpgPad(ai,requireExit=false){
+ const a=AREAS[ai];
+ if(a.upgPadObj){removeFloorPad(a.upgPadObj);a.upgPadObj=null}
+ if(a.machLv>=5)return;
+ const cost=stallUpgradeCost(ai,a.machLv);
+ a.upgPadObj=createFloorPad({
+  type:'stallUpg',areaIdx:ai,x:a.upgPad[0],z:a.upgPad[1],w:1.45,d:.78,r:.9,
+  style:'green',line1:`⚙️ ${a.name.toUpperCase()} LV${a.machLv+1}`,line2:'₹'+cost,cost,
+  lockout:requireExit?.6:0,requireExit
+ });
+}
+
+// Door unlock floor pads for Levels 2..5
+const DOOR_PAD_SPECS={
+ 2:{x:-6.2,z:1.55,name:'SAMOSA WING'},
+ 3:{x:6.2,z:1.55,name:'BAKERY WING'},
+ 4:{x:0,z:6.15,name:'COFFEE PATIO'},
+ 5:{x:5.0,z:-6.15,name:'ROYAL TANDOORI'}
+};
+let doorPad=null;
+function syncDoorPad(){
+ if(doorPad){removeFloorPad(doorPad);doorPad=null}
+ if(level>=5)return;
+ const nxt=level+1,sp=DOOR_PAD_SPECS[nxt];if(!sp)return;
+ const gs=getLevelGoalsStatus(level);
+ doorPad=createFloorPad({
+  type:'levelUpg',nextLevel:nxt,x:sp.x,z:sp.z,w:1.65,d:.86,r:1.05,
+  style:gs.allDone?'gold':'lock',
+  line1:gs.allDone?`🚪 ${sp.name}`:`🔒 L${level} GOALS (${gs.done}/${gs.total})`,
+  line2:gs.allDone?`UNLOCK ₹${upgradeCost}`:'COMPLETE FIRST',
+  cost:upgradeCost
+ });
+}
+
+// --- ACHIEVEMENTS & LEVEL GATING ---
+function countBuiltTables(ai){return TABLE_SLOTS.filter(t=>(ai===null||t.area===ai)&&t.lv>=1).length}
+function countTablesAtLv(minLv){return TABLE_SLOTS.filter(t=>t.lv>=minLv).length}
+function getLevelGoals(lv){
+ if(lv===1)return [
+  {id:'g1_s',label:'☕ 8 Customers serve karo',cur:()=>served,req:8},
+  {id:'g1_t',label:'🪑 Tapri mein 2 naye Tables kholo',cur:()=>Math.max(0,countBuiltTables(0)-1),req:2},
+  {id:'g1_m',label:'⚙️ Chai Machine ko Lv 2 upgrade karo',cur:()=>AREAS[0].machLv,req:2}
+ ];
+ if(lv===2)return [
+  {id:'g2_s',label:'☕ 22 Customers serve karo',cur:()=>served,req:22},
+  {id:'g2_t',label:'🪑 Samosa Wing ke sabhi 3 Tables kholo',cur:()=>countBuiltTables(1),req:3},
+  {id:'g2_m',label:'⚙️ Samosa Machine ko Lv 2 upgrade karo',cur:()=>AREAS[1].machLv,req:2},
+  {id:'g2_u',label:'✨ Kisi bhi 1 Table ko Lv 2 upgrade karo',cur:()=>countTablesAtLv(2),req:1}
+ ];
+ if(lv===3)return [
+  {id:'g3_s',label:'☕ 40 Customers serve karo',cur:()=>served,req:40},
+  {id:'g3_t',label:'🪑 Bakery Wing ke sabhi 3 Tables kholo',cur:()=>countBuiltTables(2),req:3},
+  {id:'g3_m',label:'⚙️ Bakery Machine ko Lv 2 upgrade karo',cur:()=>AREAS[2].machLv,req:2},
+  {id:'g3_w',label:'🧑‍🍳 Kam se kam 4 Workers hire karo',cur:()=>workerCount,req:4}
+ ];
+ if(lv===4)return [
+  {id:'g4_s',label:'☕ 65 Customers serve karo',cur:()=>served,req:65},
+  {id:'g4_t',label:'🪑 Coffee Patio ke sabhi 3 Tables kholo',cur:()=>countBuiltTables(3),req:3},
+  {id:'g4_m',label:'⚙️ Coffee Machine ko Lv 2 upgrade karo',cur:()=>AREAS[3].machLv,req:2},
+  {id:'g4_u',label:'👑 Kisi bhi 1 Table ko Royal Lv 3 banao',cur:()=>countTablesAtLv(3),req:1}
+ ];
+ return [
+  {id:'g5_s',label:'☕ 100 Customers serve karo',cur:()=>served,req:100},
+  {id:'g5_t',label:'🪑 Pure Empire ke sabhi 18 Tables kholo',cur:()=>countBuiltTables(null),req:18},
+  {id:'g5_m',label:'⚙️ Tandoori Machine ko Lv 3 upgrade karo',cur:()=>AREAS[4].machLv,req:3},
+  {id:'g5_w',label:'🧑‍🍳 12 Workers hire karo',cur:()=>workerCount,req:12}
+ ];
+}
+function getLevelGoalsStatus(lv){
+ const list=getLevelGoals(lv);
+ let done=0,firstMissing=null;
+ for(const g of list){
+  const c=g.cur(),ok=c>=g.req;
+  if(ok)done++;else if(!firstMissing)firstMissing=g;
+ }
+ return {list,done,total:list.length,allDone:done>=list.length,firstMissing};
+}
+
+const BONUS_ACH=[
+ {id:'b_first',title:'🎉 Pehli Kamai',desc:'Pehla customer serve karo',reward:25,cur:()=>served,req:1},
+ {id:'b_clean5',title:'🧽 Safai Abhiyan',desc:'5 gande tables saaf karo',reward:60,cur:()=>stats.cleaned,req:5},
+ {id:'b_combo3',title:'🔥 Combo Master',desc:'3x Fast-Serve Combo banao',reward:80,cur:()=>stats.maxCombo,req:3},
+ {id:'b_vip1',title:'👑 VIP Welcome',desc:'1 VIP customer serve karo',reward:100,cur:()=>stats.vips,req:1},
+ {id:'b_tapri6',title:'🪑 Tapri Full House',desc:'Chai Tapri ke sabhi 6 tables kholo',reward:120,cur:()=>countBuiltTables(0),req:6},
+ {id:'b_mach3',title:'⚙️ Tech Tycoon',desc:'Kisi bhi machine ko Lv 3 upgrade karo',reward:150,cur:()=>Math.max(...AREAS.map(a=>a.machLv)),req:3},
+ {id:'b_royal3',title:'💎 Royal Dining',desc:'3 tables ko Royal Lv 3 upgrade karo',reward:250,cur:()=>countTablesAtLv(3),req:3},
+ {id:'b_vlog1',title:'📸 Viral Sensation',desc:'1 Food Vlogger ko serve karo',reward:150,cur:()=>stats.vloggers,req:1},
+ {id:'b_jar200',title:'💰 Cash Register King',desc:'Tip Jar se ₹200 bonus collect karo',reward:180,cur:()=>stats.jarCollected,req:200},
+ {id:'b_work8',title:'🧑‍🍳 Boss Mode',desc:'8 workers hire karo',reward:300,cur:()=>workerCount,req:8},
+ {id:'b_serv100',title:'🏆 Chai Crorepati',desc:'Total 100 customers serve karo',reward:500,cur:()=>served,req:100}
+];
+
+function checkAchievements(silent=false){
+ let changed=false;
+ for(const a of BONUS_ACH){
+  if(!claimedAch.has(a.id)&&a.cur()>=a.req){
+   claimedAch.add(a.id);
+   if(!silent){
+    addMoney(a.reward);
+    playSound('ach');
+    toast(`🏆 ${a.title} unlocked! +₹${a.reward}`);
+   }
+   changed=true;
+  }
+ }
+ const gs=getLevelGoalsStatus(level);
+ if(!silent&&level<5&&gs.allDone&&levelGoalsNotified<level){
+  levelGoalsNotified=level;
+  playSound('ach');
+  toast(`🎉 Level ${level} Goals pure! Ab Level ${level+1} unlock kar sakte ho!`);
+  changed=true;
+ }
+ if(doorPad){
+  const wantStyle=gs.allDone?'gold':'lock';
+  const l1=gs.allDone?`🚪 ${DOOR_PAD_SPECS[level+1].name}`:`🔒 L${level} GOALS (${gs.done}/${gs.total})`;
+  const l2=gs.allDone?`UNLOCK ₹${upgradeCost}`:'COMPLETE FIRST';
+  if(doorPad.style!==wantStyle||doorPad.line1!==l1||doorPad.line2!==l2){
+   doorPad.style=wantStyle;doorPad.line1=l1;doorPad.line2=l2;doorPad.cost=upgradeCost;
+   drawFloorPadCanvas(doorPad);
+  }
+ }
+ if(changed)saveProgress();
+ if(achOpen)renderAchModal();
+}
+
+// Setup Area 0 (Main Chai Counter) automatic machine, trash bin, starter table + 5 blueprints & stall upgrade pad
+buildAutoMachine(AREAS[0],scene,0,1.38,-5.1,0,.9,-3.8,0,2.55,-3.8);
+buildTrashBin(AREAS[0].trash[0],AREAS[0].trash[1]);
+initAreaTables(0);
+initStallUpgPad(0);
+
+// 3D Cash Register Tip Jar (collects bonus cash stacks visually!)
+const TIP_JAR_POS={x:2.85,z:-2.65};
+const tipJarGroup=new THREE.Group();tipJarGroup.position.set(TIP_JAR_POS.x,0,TIP_JAR_POS.z);scene.add(tipJarGroup);
+const tipJarRing=new THREE.Mesh(new THREE.TorusGeometry(.72,.05,8,28),new THREE.MeshBasicMaterial({color:0xffd84d,transparent:true,opacity:.85}));
+tipJarRing.rotation.x=Math.PI/2;tipJarRing.position.y=.05;tipJarGroup.add(tipJarRing);
+const tipJarCashMat=mat(0x3cb35e,.45);
+const tipJarPool=[];
+for(let i=0;i<15;i++){
+ const col=i%3,layer=Math.floor(i/3);
+ const brick=part(IG.cashBrick,i%2?tipJarCashMat:goldMetal,(col-1)*.26,.06+layer*.085,((i*7)%3-1)*.08,tipJarGroup,1);
+ brick.rotation.y=(i%3-.8)*.18;brick.visible=false;
+ tipJarPool.push(brick);
+}
+const tipJarBadge=makeTextSprite('💰 ₹0','rgba(110,72,12,.92)','#ffe98a',220,72,1.15,.38);
+tipJarBadge.position.set(0,1.25,0);tipJarBadge.visible=false;tipJarGroup.add(tipJarBadge);
+function refreshTipJar(){
+ const vis=tipJarCash>0?Math.min(15,Math.max(1,Math.ceil(tipJarCash/12))):0;
+ for(let i=0;i<tipJarPool.length;i++)tipJarPool[i].visible=i<vis;
+ tipJarRing.visible=tipJarCash>0;
+ tipJarBadge.visible=tipJarCash>0;
+ if(tipJarCash>0)drawTextSprite(tipJarBadge,'💰 ₹'+Math.floor(tipJarCash),'rgba(110,72,12,.94)','#ffe98a');
+}
+refreshTipJar();
+
+// Day-night cycle (applied immediately at init so morning windows aren't yellow)
+const lampMat=new THREE.MeshStandardMaterial({color:0xff8a3c,emissive:0xff6a1a,emissiveIntensity:.5});
+const fairyMat=new THREE.MeshStandardMaterial({color:0xffd36b,emissive:0xffa51f,emissiveIntensity:.5});
+const DK=[[0x9ed4d2,0xfff3d8,0x637b75,2.0,0xffedc5,2.2],[0xf2a56b,0xffd2a0,0x8a6a6a,1.6,0xff9a4d,1.7],[0x141b36,0x6f86c8,0x1d2236,.8,0x8fa6ff,.55]],_c1=new THREE.Color(),_c2=new THREE.Color();
+function lerpCol(t,a,b,u){_c1.set(a);_c2.set(b);t.copy(_c1).lerp(_c2,u)}
+function applyCycle(){
+ const p=dayCycleOn?((cyc/180)%1*3):0,i=Math.floor(p),u=p-i,sm=u*u*(3-2*u),A=DK[i],B=DK[(i+1)%3];
+ lerpCol(scene.background,A[0],B[0],sm);scene.fog.color.copy(scene.background);
+ lerpCol(hemi.color,A[1],B[1],sm);lerpCol(hemi.groundColor,A[2],B[2],sm);hemi.intensity=A[3]+(B[3]-A[3])*sm;
+ lerpCol(sun.color,A[4],B[4],sm);sun.intensity=A[5]+(B[5]-A[5])*sm;
+ const g=i===0?.6*sm:i===1?.6+.4*sm:1-sm;
+ fairyMat.emissiveIntensity=.4+g*2.2;
+ lampMat.emissiveIntensity=.4+g*2.0;
+ lampBulb.emissiveIntensity=g*2.5;
+ wallGlass.emissiveIntensity=g*1.1;
+ windowMat.emissiveIntensity=g*1.25;
+}
+applyCycle();
+
+// Edge indicators
+const edgeEls=[],_v=new THREE.Vector3();
+for(let i=0;i<4;i++){const e=document.createElement('div');e.className='edge';e.innerHTML='<b>➤</b>';document.getElementById('hud').appendChild(e);edgeEls.push(e)}
+function updateEdges(){
+ if(!edgeAlertsOn){for(const e of edgeEls)e.style.display='none';return}
+ let n=0;const W=innerWidth,H=innerHeight;
+ for(const c of customers){
+  if(c.state!=='waiting'||1-c.wait/c.pmax>=.3)continue;
+  _v.set(c.mesh.position.x,1,c.mesh.position.z).project(camera);
+  if(Math.abs(_v.x)<.94&&Math.abs(_v.y)<.94)continue;
+  if(n>=4)break;
+  const k=1/Math.max(Math.abs(_v.x),Math.abs(_v.y)),ex=_v.x*k,ey=_v.y*k,el=edgeEls[n++];
+  el.style.display='flex';
+  el.style.left=Math.max(24,Math.min(W-24,(ex*.5+.5)*W))+'px';
+  el.style.top=Math.max(150,Math.min(H-120,(-ey*.5+.5)*H))+'px';
+  el.firstChild.style.transform='rotate('+Math.atan2(-ey,ex)+'rad)';
+ }
+ for(let i=n;i<4;i++)edgeEls[i].style.display='none';
+}
+
+const CAP=[6,10,14,18,24],SPAWN=[5.5,4.2,3.2,2.3,1.6],MSG={2:'🎉 Level 2: Samosa Auto-Wing + Trash Bin unlocked! +4 Worker slots',3:'🎉 Level 3: Bakery Auto-Wing + Trash Bin unlocked! +4 Worker slots',4:'🎉 Level 4: Cold Coffee Patio + Trash Bin unlocked! +4 Worker slots',5:'🎉 Level 5: Royal Tandoori Zone + Trash Bin unlocked! +4 Worker slots'};
+let builtLevel=1,zones=[[-7,7,-7,7]];
+function rebuildZones(){zones=[[-7,7,-7,7]];if(builtLevel>=2)zones.push([-14,-7,-7,7]);if(builtLevel>=3)zones.push([7,14,-7,7]);if(builtLevel>=4)zones.push([-11,11,7,13.2]);if(builtLevel>=5)zones.push([-12,12,-13,-7])}
+function inRects(x,z,npc){for(const r of zones)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return true;return !!npc&&x>=-1.6&&x<=1.6&&z>=7&&z<=14.8}
+function inPlayableArea(x,z,npc,m=.3){return inRects(x-m,z-m,npc)&&inRects(x+m,z-m,npc)&&inRects(x-m,z+m,npc)&&inRects(x+m,z+m,npc)}
+// Hard worker boundaries: each worker stays strictly inside the area they were hired for.
+const WORKER_BOUNDS=[[-7,7,-7,7],[-14,-7,-7,7],[7,14,-7,7],[-11,11,7,13.2],[-12,12,-13,-7]];
+function inWorkerArea(ai,x,z,margin=0){const b=WORKER_BOUNDS[ai];return !!b&&x>=b[0]+margin&&x<=b[1]-margin&&z>=b[2]+margin&&z<=b[3]-margin}
+function removeDoor(k){const d=doors[k];if(!d)return;scene.remove(d.m);disposeTree(d.m);const i=obstacles.indexOf(d.o);if(i>=0)obstacles.splice(i,1);delete doors[k]}
+function buildStall(a){
+ const [x,z]=a.stall,m=M[ITEMS[a.item].m],g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(2.3,.8,.96,M.wood,0,.4,0,g);box(2.45,.12,1.08,m,0,.86,0,g);
+ for(const dx of [-1.1,1.1])for(const dz of [-.42,.42])cyl(.06,.06,2.3,M.dark,dx,1.15,dz,g,8);
+ box(2.8,.16,1.55,m,0,2.35,0,g);box(2.8,.3,.08,M.gold,0,2.1,.76,g);
+ buildAutoMachine(a,g,-.62,.92,-.04,.55,.93,.06,0,2.95,0);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(.68,.06,8,32),new THREE.MeshBasicMaterial({color:0x6dff8e,transparent:true,opacity:.85}));r.rotation.x=Math.PI/2;r.position.set(a.pick[0],.06,a.pick[1]);scene.add(r);
+ obstacles.push({x,z,hx:1.25,hz:.62});
+ if(a.item==='tandoori')addSteam(x-.62,2.25,z,1e9);
+}
+function unlockArea(i){
+ const a=AREAS[i];rebuildZones();
+ if(i<=2){const s=i===1?-1:1,x0=s<0?-14:7;tilePlane(x0,x0+7,-7,7,i===1?'#ecd29a':'#bfe0dc',i===1?'#dca85f':'#8ec6c2');
+  box(.28,2.9,14.2,wallMat,s*14.05,1.45,0);box(.22,.28,14.2,wallTrim,s*14.05,2.85,0);
+  backWalls.push(wallSeg(7,.28,s*10.5,-7.05,true));
+  for(const z of [-4.4,-1.2,2.0,5.0])box(.045,1.15,1.8,wallGlass,s*13.89,1.75,z);
+  removeDoor(i===1?'L':'R')}
+ else if(i===3){tilePlane(-11,11,7,13.2,'#d8d1bd','#c2baa3');
+  for(const sx of [-1,1]){box(9.4,.75,.5,M.green,sx*6.3,.37,13.2);box(.5,.75,6.2,M.green,sx*11,.37,10.1);box(.3,1.4,.3,M.wood,sx*1.7,.7,13.2);obstacles.push({x:sx*6.3,z:13.2,hx:4.7,hz:.25},{x:sx*11,z:10.1,hx:.25,hz:3.1},{x:sx*1.7,z:13.2,hx:.15,hz:.15})}
+  for(let x=-10.4;x<=10.5;x+=1.1)if(Math.abs(x)>1.9)noShadow(sphere(.08,fairyMat,x,1.7+Math.sin(x*2)*.1,13.0,shopDecor))}
+ else{tilePlane(-12,12,-13,-7,'#6e1d2b','#e7bb55');removeDoor('B');for(const m of backWalls){m.scale.y=.3;m.position.y=.435}backTrim.visible=false;
+  for(const x of [-10.5,-7.5,7.5,10.5]){cyl(.05,.06,2.75,M.dark,x,1.37,-8.2,shopDecor,8);box(.5,.05,.05,M.dark,x,2.75,-8.2,shopDecor);noShadow(sphere(.22,lampMat,x,2.95,-8.2,shopDecor)).scale.set(1,1.25,1);obstacles.push({x,z:-8.2,hx:.15,hz:.15})}
+  box(24.4,.1,.16,M.gold,0,.85,-13.05,shopDecor);for(const sx of [-1,1])box(.16,.1,6.1,M.gold,sx*12.05,.85,-10,shopDecor);
+  for(let x=-12;x<=12;x+=3)cyl(.06,.06,.9,M.gold,x,.45,-13.05,shopDecor,8);for(const sx of [-1,1])for(let z=-12;z<=-7.5;z+=2)cyl(.06,.06,.9,M.gold,sx*12.05,.45,z,shopDecor,8)}
+ buildStall(a);
+ buildTrashBin(a.trash[0],a.trash[1]);
+ initAreaTables(i);
+ initStallUpgPad(i);
+}
+
+const occupied=new Set();
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1600)}
+function atCounter(p){return Math.hypot(p.x,p.z+2.6)<1.55}
+const AREA_TITLES=['Chai Tapri','Samosa Wing','Bakery Wing','Cold Coffee Patio','Royal Tandoori'];
+function getPlayerArea(){
+ const x=player.position.x,z=player.position.z;
+ if(level>=5&&z<-7)return 4;
+ if(level>=4&&z>7)return 3;
+ if(level>=2&&x<-7)return 1;
+ if(level>=3&&x>7)return 2;
+ return 0;
+}
+function areaWorkersCount(ai){let n=0;for(const w of workers)if(w.area===ai)n++;return n}
+function ensureValidHireArea(){
+ if(selectedHireArea>=level)selectedHireArea=0;
+ if(areaWorkersCount(selectedHireArea)<4)return selectedHireArea;
+ for(let i=0;i<level;i++)if(areaWorkersCount(i)<4){selectedHireArea=i;return i}
+ return selectedHireArea;
+}
+function showReward(amount,position,big,offsetX=0){const T=(big?'VIP ':'')+'＋₹'+amount;const canvas=document.createElement('canvas');canvas.width=256;canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.font='bold '+(big?38:54)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=7;ctx.strokeStyle='#55301d';ctx.strokeText(T,128,65);ctx.fillStyle='#ffe16b';ctx.fillText(T,128,65);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sprite.position.set(position.x+offsetX,2.38,position.z);sprite.scale.set(big?2.2:1.45,big?.82:.54,1);scene.add(sprite);floatingRewards.push({sprite,life:1.15,maxLife:1.15})}
+const floatingRewards=[];
+function showCustomerEmotion(c,emoji){if(!emojisOn)return;const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,128,128);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='84px system-ui, "Noto Color Emoji", sans-serif';ctx.fillText(emoji,64,66);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const offY=c.vip?3.22:2.72;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sprite.position.set(c.mesh.position.x,offY,c.mesh.position.z);sprite.scale.set(.78,.78,1);scene.add(sprite);floatingRewards.push({sprite,life:1.45,maxLife:1.45,follow:c.mesh,offsetY:offY,rise:false})}
+function showTipReward(amount,position){const T='+₹'+amount+' TIP';const canvas=document.createElement('canvas');canvas.width=320;canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.font='bold 46px system-ui';ctx.textAlign='center';ctx.lineWidth=7;ctx.strokeStyle='#243b1e';ctx.strokeText(T,160,65);ctx.fillStyle='#8dffad';ctx.fillText(T,160,65);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sprite.position.set(position.x+.45,2.76,position.z);sprite.scale.set(1.8,.55,1);scene.add(sprite);floatingRewards.push({sprite,life:1.45,maxLife:1.45})}
+function maxWorkers(){return Math.min(5,level)*4}
+function hireCost(){return 200+workerCount*120}
+
+function updateUI(save=true){
+ const mc=maxCarry(),mw=maxWorkers();
+ document.getElementById('money').textContent='₹ '+Math.floor(money);
+ document.getElementById('served').textContent='☕ '+served+' served';
+ const rank=level>=5?'ROYAL CHAI CAFE':level>=4?'CHAI EMPIRE':level>=3?'GRAND CHAI CAFE':level>=2?'CHAI CAFE':'CHAI TAPRI';
+ document.getElementById('level').textContent='LEVEL '+level+' · '+rank;
+ document.getElementById('brand').textContent='☕ '+rank;
+ document.getElementById('workersBadge').textContent=`🧑‍🍳 ${workerCount}/${mw} · 🧺 ${carried.length}/${mc}`;
+ refreshAction(true);
+ const gs=getLevelGoalsStatus(level);
+ const ab=document.getElementById('achBtn');
+ ab.textContent=`🏆 ${gs.done}/${gs.total}`;
+ ab.classList.toggle('ready',level<5&&gs.allDone);
+ document.getElementById('shopUpgrade').textContent=level>=5?'🏪 SHOP LEVEL 5 · MAX':gs.allDone?`🏪 UNLOCK LEVEL ${level+1} · ₹${upgradeCost}`:`🔒 L${level} GOALS (${gs.done}/${gs.total}) · ₹${upgradeCost}`;
+ document.getElementById('speedUpgrade').textContent=speedLevel>=5?'🏃 SPEED 5/5 · MAX':`🏃 SPEED ${speedLevel}/5 · ₹${100+speedLevel*100}`;
+ document.getElementById('trayUpgrade').textContent=carryLevel>=5?`🧺 CARRY ${mc} · MAX`:`🧺 CARRY ${mc}→${mc+3} · ₹${150+carryLevel*200}`;
+ document.getElementById('stoveUpgrade').textContent=stoveLevel>=5?'⚙️ FAST MACHINE 5/5 · MAX':`⚙️ FAST MACHINE ${stoveLevel}/5 · ₹${100+stoveLevel*120}`;
+ document.getElementById('menuUpgrade').textContent=menuLevel>=5?'🍽️ MENU QUALITY 5/5 · MAX':`🍽️ MENU +15% (${menuLevel}/5) · ₹${MENU_COSTS[menuLevel]}`;
+ document.getElementById('wSpeedUpgrade').textContent=wSpeed>=5?'👟 WORKER SPEED 5/5 · MAX':`👟 WORKER SPEED ${wSpeed}/5 · ₹${120+wSpeed*140}`;
+ document.getElementById('w2Upgrade').textContent=w2cup?'🧺 WORKER 2-CUP TRAY ✓':workerCount<1?'🔒 2-CUP TRAY · HIRE WORKER FIRST':'🧺 WORKER 2-CUP TRAY · ₹900';
+ ensureValidHireArea();
+ const haw=areaWorkersCount(selectedHireArea);
+ document.getElementById('hireAreaBtn').textContent=`📍 HIRE WING: ${AREAS[selectedHireArea].name} (${haw}/4) ↻`;
+ document.getElementById('workerUpgrade').textContent=workerCount<mw?`🧑‍🍳 HIRE ${AREAS[selectedHireArea].name.toUpperCase()} (${workerCount}/${mw}) · ₹${hireCost()}`:level<5?`🔒 WORKERS ${workerCount}/${mw} · UPGRADE SHOP`:'🧑‍🍳 WORKERS 20/20 · MAX';
+ document.getElementById('areaTag').textContent='📍 '+AREA_TITLES[getPlayerArea()]+(tipJarCash>0?' · 💰₹'+Math.floor(tipJarCash):'');
+ document.getElementById('combo').textContent=combo>=2?'🔥 x'+combo:'';
+ const taskEl=document.getElementById('task');
+ if(carried.length)taskEl.textContent=autoServeOn?`Customer ke paas jao — Auto-Serve ON (${carried.length}/${mc}) · Trash bin se clear karo.`:`Customer ko SERVE karo (${carried.length}/${mc}) · Galat item? Trash bin par chalo.`;
+ else if(tipJarCash>=40)taskEl.textContent=`💰 Counter Tip Jar mein ₹${Math.floor(tipJarCash)} jama hain — jaakar collect karo!`;
+ else if(dirty.length>=Math.max(4,seats.length/2))taskEl.textContent=`Gande tables saaf karo (+₹5) ya machine se items uthao.`;
+ else taskEl.textContent='Automatic machine ke paas jao — items apne aap uth jayenge!';
+ if(save)saveProgress();
+}
+
+// Shop decor & fixed symmetric Level 5 pillars with safe entity nudge
+const shopDecor=new THREE.Group();scene.add(shopDecor);let decorLevel=1;
+function nudgeClearOf(px,pz,rad){
+ const ents=[player,...workers.map(w=>w.mesh),...customers.map(c=>c.mesh)];
+ for(const e of ents){
+  if(Math.hypot(e.position.x-px,e.position.z-pz)<rad){
+   const wa=Number.isInteger(e.userData.workerArea)?e.userData.workerArea:null;
+   if(wa!==null){
+    const w=workers.find(q=>q.mesh===e);
+    if(w){e.position.x=w.home.x;e.position.z=w.home.z;routeTo(e,e.userData.goal||w.home);continue}
+   }
+   const spots=[[0,6.1],[px,8.8],[px,6.1],[0,8.8]];
+   for(const [sx,sz] of spots){
+    if(inPlayableArea(sx,sz,false)&&!blocked(sx,sz)){e.position.x=sx;e.position.z=sz;break}
+   }
+  }
+ }
+}
+function buildRoyalDecor(){
+ const glow=new THREE.MeshStandardMaterial({color:0xffd36b,emissive:0xffa51f,emissiveIntensity:1.6,roughness:.4,metalness:.3});
+ for(const px of [-3.6,3.6]){
+  const pz=7.6;
+  obstacles.push({x:px,z:pz,hx:.45,hz:.45});
+  nudgeClearOf(px,pz,1.05);
+  cyl(.28,.32,3.4,glow,px,1.7,pz,shopDecor,20);
+  cyl(.42,.42,.22,glow,px,.11,pz,shopDecor,20);
+  sphere(.3,glow,px,3.55,pz,shopDecor);
+  const pl=new THREE.PointLight(0xffb84d,8,8);pl.position.set(px,2.6,pz-.7);shopDecor.add(pl);
+ }
+ box(7.6,1,.22,M.red,0,3.9,7.6,shopDecor);box(7.9,.14,.26,glow,0,4.46,7.6,shopDecor);box(7.9,.14,.26,glow,0,3.34,7.6,shopDecor);
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const cx=cv.getContext('2d');
+ if(cx){cx.font='bold 84px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#ffe58a';cx.shadowColor='#ffa51f';cx.shadowBlur=22;cx.fillText('☕ ROYAL CHAI CAFE',512,68)}
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(7.2,.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));sign.position.set(0,3.9,7.74);shopDecor.add(sign);
+ for(let x=-5.6;x<=5.61;x+=2.8){const l=noShadow(sphere(.2,lampMat,x,2.35,6.6,shopDecor));l.scale.set(1,1.25,1);cyl(.015,.015,.45,M.dark,x,2.75,6.6,shopDecor,6)}
+}
+function upgradeShopLook(silent=false){
+ while(builtLevel<level){builtLevel++;unlockArea(builtLevel-1)}
+ if(level>=2&&decorLevel<2){for(let x=-6.3;x<=6.31;x+=.7)noShadow(sphere(.09,fairyMat,x,2.72,6.95,shopDecor));for(let z=-5.8;z<=6.2;z+=1.15)for(const x of [-6.78,6.78])noShadow(sphere(.075,fairyMat,x,2.55,z,shopDecor));decorLevel=2}
+ if(level>=3&&decorLevel<3){box(14,.28,1.05,M.red,0,3.05,6.4,shopDecor);box(13.8,.08,.85,M.gold,0,3.22,6.4,shopDecor);decorLevel=3}
+ if(level>=4&&decorLevel<4){box(1.6,.18,.12,M.gold,-2,1.75,-3.12,shopDecor);box(1.2,.18,.12,M.gold,2,1.75,-3.12,shopDecor);decorLevel=4}
+ if(level>=5&&decorLevel<5){buildRoyalDecor();decorLevel=5}
+}
+upgradeShopLook(true);
+syncDoorPad();
+
+// Grid pathfinding with stuck recovery
+function pathHit(x,z,ign){return obstacles.some(o=>!(ign||[]).some(p=>Math.hypot(o.x-p.x,o.z-p.z)<.2)&&x>o.x-o.hx-.18&&x<o.x+o.hx+.18&&z>o.z-o.hz-.18&&z<o.z+o.hz+.18)}
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+function getPath(start,end,workerArea=null){const step=.5,minX=-14.5,minZ=-13.5,nx=59,nz=57,ign=[start,end],key=(a,b)=>b*nx+a,cell=(x,z)=>[Math.max(0,Math.min(nx-1,Math.round((x-minX)/step))),Math.max(0,Math.min(nz-1,Math.round((z-minZ)/step)))];const [sx,sz]=cell(start.x,start.z),[gx,gz]=cell(end.x,end.z),goal=key(gx,gz),prev=new Int32Array(nx*nz).fill(-2),q=[key(sx,sz)];prev[q[0]]=-1;let h=0,found=false;while(h<q.length){const k=q[h++];if(k===goal){found=true;break}const x=k%nx,z=(k-x)/nx;for(const [dx,dz] of D4){const a=x+dx,b=z+dz;if(a<0||a>=nx||b<0||b>=nz)continue;const kk=key(a,b);if(prev[kk]!==-2)continue;if(kk!==goal){const px=minX+a*step,pz=minZ+b*step;if(!inPlayableArea(px,pz,true,.25)||(workerArea!==null&&!inWorkerArea(workerArea,px,pz,.22))||pathHit(px,pz,ign))continue}prev[kk]=k;q.push(kk)}}if(!found)return [new THREE.Vector3(end.x,0,end.z)];const out=[];let k=goal;while(k>=0){const a=k%nx;out.push(new THREE.Vector3(minX+a*step,0,minZ+((k-a)/nx)*step));k=prev[k]}out.reverse();out.shift();out.push(new THREE.Vector3(end.x,0,end.z));return out}
+function routeTo(obj,dest){const wa=Number.isInteger(obj.userData.workerArea)?obj.userData.workerArea:null;obj.userData.path=getPath(obj.position,dest,wa);obj.userData.pathIndex=0;obj.userData.goal=dest.clone();obj.userData.stP=null;obj.userData.stT=0;obj.userData.ign=[obj.position.clone(),dest.clone()]}
+function repath(u,obj,to){if(u.cd>0)return;const wa=Number.isInteger(u.workerArea)?u.workerArea:null;u.path=getPath(obj.position,to,wa);u.pathIndex=0;u.cd=.35}
+function unstick(obj,u){const p=obj.position,wa=Number.isInteger(u.workerArea)?u.workerArea:null;for(const r of [.3,.55,.85,1.2])for(let k=0;k<8;k++){const a=k*Math.PI/4,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(inPlayableArea(x,z,true)&&(wa===null||inWorkerArea(wa,x,z,.22))&&!pathHit(x,z,u.ign)){p.x=x;p.z=z;if(u.goal){u.path=getPath(p,u.goal,wa);u.pathIndex=0}u.cd=.35;return}}if(wa!==null&&!inWorkerArea(wa,p.x,p.z,.12)){const w=workers.find(q=>q.mesh===obj);if(w){p.x=w.home.x;p.z=w.home.z;if(u.goal){u.path=getPath(p,u.goal,wa);u.pathIndex=0}u.cd=.35;return}}u.cd=0}
+function moveAlong(obj,dt,speed){const u=obj.userData,wa=Number.isInteger(u.workerArea)?u.workerArea:null;u.cd=Math.max(0,(u.cd||0)-dt);const path=u.path||[],i=u.pathIndex||0;u.stT=(u.stT||0)+dt;if(u.stT>=.6){const q=u.stP;if(q&&i<path.length&&Math.hypot(obj.position.x-q.x,obj.position.z-q.z)<.05)unstick(obj,u);u.stP={x:obj.position.x,z:obj.position.z};u.stT=0}if(i>=path.length){if(u.goal&&obj.position.distanceTo(u.goal)<.16)return true;if(u.goal)repath(u,obj,u.goal);return false}const target=path[i],dx=target.x-obj.position.x,dz=target.z-obj.position.z,d=Math.hypot(dx,dz);if(d<.13){u.pathIndex=i+1;return (i+1)>=path.length&&(!u.goal||obj.position.distanceTo(u.goal)<.18)}const vx=dx/d,vz=dz/d,step=Math.min(d,speed*dt),px=obj.position.x,pz=obj.position.z,nx=px+vx*step,nz=pz+vz*step,atGoal=d<.22,ok=(x,z)=>inPlayableArea(x,z,true)&&(wa===null||inWorkerArea(wa,x,z,.12))&&(atGoal||!pathHit(x,z,u.ign));if(ok(nx,nz)){obj.position.x=nx;obj.position.z=nz;u.targetRotationY=Math.atan2(vx,vz)}else if(ok(nx,pz)){obj.position.x=nx}else if(ok(px,nz)){obj.position.z=nz}else repath(u,obj,u.goal||target);return false}
+function smoothFace(obj,dt){if(typeof obj.userData.targetRotationY!=='number')return;const target=obj.userData.targetRotationY;let delta=(target-obj.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;obj.rotation.y+=delta*Math.min(1,dt*10)}
+function freeSeat(c){if(c.slotFreed)return;c.slotFreed=true;occupied.delete(c.slot)}
+
+// Customers
+function spawnCustomer(){
+ for(let i=customers.length-1;i>=0;i--)if(customers[i].state==='left')customers.splice(i,1);
+ if(customers.filter(c=>!['leaving','left'].includes(c.state)).length>=CAP[level-1])return;
+ const free=[];seats.forEach((_,i)=>{if(!occupied.has(i))free.push(i)});if(!free.length)return;
+ const seat=free[Math.floor(Math.random()*free.length)];occupied.add(seat);
+ const seatObj=seats[seat],{x:sx,z:sz,side,area=0}=seatObj,tLv=(seatObj.tableSlot&&seatObj.tableSlot.lv)||1;
+ const isVip=++spawnN>=nextVip;
+ const isVlogger=!isVip&&(++vloggerN>=nextVlogger);
+ const shirtCol=isVip?0xd4a017:isVlogger?0x9b3de8:customerColors[Math.floor(Math.random()*6)];
+ const c=character(shirtCol,false);
+ if(isVip){spawnN=0;nextVip=7+Math.floor(Math.random()*5);vipLook(c)}
+ else if(isVlogger){vloggerN=0;nextVlogger=10+Math.floor(Math.random()*5);vloggerLook(c);toast('📸 Food Vlogger aa gaye! Jaldi serve karo -> VIRAL TREND!')}
+ c.position.set(0,0,14.2);scene.add(c);
+ const target=new THREE.Vector3(sx,0,sz);routeTo(c,target);
+ const orderArea=area,order=AREAS[orderArea].item;
+ const bubble=new THREE.Group();sphere(.22,M.white,0,1.95,0,bubble).scale.set(1,.75,.25);
+ const im=itemMesh(order);im.position.set(0,1.82,.05);im.scale.setScalar(order==='coffee'?.72:1.1);bubble.add(im);
+ bubble.traverse(o=>{o.castShadow=false});bubble.visible=false;scene.add(bubble);
+ const patience=new THREE.Group();box(.72,.075,.045,mat(0x3c332c),0,0,0,patience);const fill=box(.68,.045,.05,mat(0x49c66a),0,0,.025,patience);
+ patience.traverse(o=>{o.castShadow=false;o.receiveShadow=false});patience.visible=false;patience.position.set(sx,2.42,sz);scene.add(patience);
+ customers.push({vip:isVip,vlogger:isVlogger,pmax:(isVip?18:isVlogger?20:25)+(tLv-1)*4,tableSlot:seatObj.tableSlot||null,mesh:c,bubble,state:'enter',target,wait:0,slot:seat,area,orderArea,order,assignedWorker:null,patience,fill,patienceMat:fill.material,tableCup:null,seatX:sx,seatZ:sz,side,face:side<0?Math.PI/2:-Math.PI/2});
+}
+function closestCustomer(rng=2.2){let best=null,bd=rng;for(const c of customers){if(c.state==='waiting'&&carried.includes(c.order)){const d=player.position.distanceTo(c.mesh.position);if(d<bd){best=c;bd=d}}}return best}
+function nearStall(){const p=player.position;if(atCounter(p))return AREAS[0];for(let i=1;i<builtLevel;i++){const a=AREAS[i];if(Math.hypot(p.x-a.pick[0],p.z-a.pick[1])<1.6)return a}return null}
+function serveCustomer(c){
+ const rem=Math.max(0,1-c.wait/c.pmax),fast=rem>.65;
+ c.state='served';c.wait=0;c.bubble.visible=false;c.patience.visible=false;c.assignedWorker=null;c.tipGiven=0;
+ showCustomerEmotion(c,c.vlogger?'🤩':'😊');
+ const it=itemMesh(c.order);it.position.set(c.seatX+(c.side<0?.48:-.48),.91,c.seatZ);it.scale.setScalar(.9);scene.add(it);c.tableCup=it;
+ const tLv=(c.tableSlot&&c.tableSlot.lv)||1,mLv=(AREAS[c.orderArea]&&AREAS[c.orderArea].machLv)||1;
+ let pay=(ITEMS[c.order].p+level*2+(mLv-1)*4)*(1+menuLevel*.15);
+ if(tLv===2)pay*=1.25;else if(tLv>=3)pay*=1.6;
+ if(c.vip){pay*=2.5;stats.vips++}
+ if(c.vlogger){
+  pay*=2.0;stats.vloggers++;
+  viralT=25;
+  document.getElementById('viral').style.display='block';
+  playSound('viral');
+  toast('📸 VIRAL TREND 25s! +35% Earnings & Extra Tips!');
+ }
+ if(rushT>0)pay*=1.3;
+ if(viralT>0)pay*=1.35;
+ if(fast){combo=Math.min(5,combo+1);if(combo>stats.maxCombo)stats.maxCombo=combo;pay*=1.25}
+ else if(rem<.35){combo=0}
+ if(combo>1)pay*=1+.1*(combo-1);
+ pay=addMoney(pay);served++;
+ if(!c.vlogger)playSound('coin',1+combo*.07);
+ // Bonus revenue stacks up in the 3D Counter Tip Jar
+ tipJarCash+=Math.max(2,Math.round(pay*.14));
+ const tipChance=(c.vip?(fast?.58:.28):(fast?.34:.12))+(viralT>0?.25:0);
+ const gotTip=Math.random()<tipChance;
+ showReward(pay,c.mesh.position,c.vip||c.vlogger,gotTip?-.38:0);
+ if(gotTip){
+  const tip=Math.round((c.vip?10+Math.floor(Math.random()*21):c.vlogger?12+Math.floor(Math.random()*18):2+Math.floor(Math.random()*9))*(viralT>0?1.5:1));
+  addMoney(tip);c.tipGiven=tip;
+  tipJarCash+=Math.max(2,Math.round(tip*.3));
+  showTipReward(tip,c.mesh.position);
+  playSound('tip');
+ }
+ refreshTipJar();
+ if(c.order!=='coffee')addSteam(it.position.x,1.1,it.position.z,2.5);
+ c.leaveIn=1.5;c.lastFast=fast;checkAchievements();return pay;
+}
+
+// Action button (SERVE and CLEAN only — no MAKE option!)
+const actionBtn=document.getElementById('action');let actionKey='';
+const serveRing=new THREE.Mesh(new THREE.RingGeometry(.55,.72,40),new THREE.MeshBasicMaterial({color:0xffe16b,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));serveRing.rotation.x=-Math.PI/2;serveRing.visible=false;scene.add(serveRing);
+function refreshAction(force){
+ const target=carried.length?closestCustomer(2.2):null;
+ const dd=!target?nearDirty(player.position,2.0):null;
+ const mode=target?'serve':dd?'clean':'idle';
+ const label=mode==='serve'?`SERVE (${carried.length})`:mode==='clean'?'🧽 CLEAN (+₹5)':carried.length?`SERVE (${carried.length})`:'SERVE / CLEAN';
+ const key=mode+'|'+label;
+ if(force||key!==actionKey){
+  actionKey=key;actionBtn.textContent=label;
+  actionBtn.classList.toggle('ready',mode!=='idle');
+  actionBtn.classList.toggle('idle',mode==='idle');
+ }
+ serveRing.visible=!!target&&!paused;
+ if(target)serveRing.position.set(target.mesh.position.x,.04,target.mesh.position.z);
+}
+function isSharedMat(m){return m===wallMat||m===cupMat||m===rimMat||m===windowMat||m===wallGlass||m===velvetMat||m===goldMetal||m===cushionMat||m===bpGhostMat||m===bpWireMat||m===vloggerMat||m===vloggerLensMat||m===tipJarCashMat||Object.values(M).includes(m)||Object.values(shirtM).includes(m)}
+function disposeTree(o){o.traverse(n=>{if(n.geometry&&!sharedGeo.has(n.geometry))n.geometry.dispose();const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms)if(!isSharedMat(m))m.dispose()})}
+function action(){
+ if(paused||!started)return;
+ const c=closestCustomer(2.2);
+ if(c){
+  carried.splice(carried.indexOf(c.order),1);drawTray();
+  const fast=1-c.wait/c.pmax>.65,pay=serveCustomer(c);
+  if(!c.vlogger)toast((c.vip?'👑 VIP! ':'Wah! ')+'+₹'+pay+(c.tipGiven?' + ₹'+c.tipGiven+' TIP 💰':'')+(fast?' ⚡ Fast'+(combo>1?' 🔥x'+combo:''):''));
+  updateUI();return;
+ }
+ const d=nearDirty(player.position,2.0);
+ if(d){cleanTable(d,true);return}
+ toast(carried.length?'Matching order wale customer ke paas jao.':'Machine ke paas chalkar items uthao!');
+}
+document.getElementById('action').onclick=action;
+
+// Upgrades
+document.getElementById('upgradeToggle').onclick=()=>document.getElementById('upgradeDrawer').classList.toggle('open');
+function buy(maxed,cost,fn,msg){if(maxed){toast('Already MAX hai!');return}if(money<cost){toast('₹'+cost+' chahiye');return}money-=cost;fn();playSound('upgrade');updateUI();toast(msg)}
+function tryUnlockNextLevel(){
+ if(level>=5){toast('Shop already MAX hai!');return false}
+ const gs=getLevelGoalsStatus(level);
+ if(!gs.allDone){
+  toast(`🔒 Pehle Level ${level} Goal pura karo: ${gs.firstMissing.label}`);
+  return false;
+ }
+ if(money<upgradeCost){toast('₹'+upgradeCost+' chahiye');return false}
+ money-=upgradeCost;level++;upgradeCost=SHOPCOST[level];
+ playSound('levelup');
+ upgradeShopLook();
+ selectedHireArea=level-1;
+ syncDoorPad();
+ checkAchievements();
+ updateUI();
+ toast(MSG[level]);
+ return true;
+}
+document.getElementById('shopUpgrade').onclick=tryUnlockNextLevel;
+document.getElementById('speedUpgrade').onclick=()=>buy(speedLevel>=5,100+speedLevel*100,()=>speedLevel++,'🏃 Speed boost upgraded!');
+document.getElementById('trayUpgrade').onclick=()=>buy(carryLevel>=5,150+carryLevel*200,()=>carryLevel++,`🧺 Ab ${maxCarry()} items tak carry kar sakte ho!`);
+document.getElementById('stoveUpgrade').onclick=()=>buy(stoveLevel>=5,100+stoveLevel*120,()=>stoveLevel++,'⚙️ Saari machines tez ho gayi!');
+document.getElementById('menuUpgrade').onclick=()=>buy(menuLevel>=5,MENU_COSTS[menuLevel]||1000,()=>menuLevel++,`🍽️ Menu Quality Lv ${menuLevel}! Sabhi items +${menuLevel*15}% mehange!`);
+document.getElementById('wSpeedUpgrade').onclick=()=>buy(wSpeed>=5,120+wSpeed*140,()=>wSpeed++,'👟 Workers ab tez chalenge!');
+document.getElementById('w2Upgrade').onclick=()=>{if(w2cup){toast('2-cup tray already hai!');return}if(workerCount<1){toast('Pehle ek worker hire karo!');return}buy(false,900,()=>w2cup=true,'🧺 Workers ab 2 items carry karenge!')};
+document.getElementById('hireAreaBtn').onclick=()=>{
+ if(level<=1){toast('Level 2 unlock karo naye wings ke liye!');return}
+ selectedHireArea=(selectedHireArea+1)%level;
+ updateUI(false);
+ toast(`📍 Hire wing set: ${AREA_TITLES[selectedHireArea]}`);
+};
+document.getElementById('workerUpgrade').onclick=()=>{
+ const mw=maxWorkers();
+ if(workerCount>=mw){toast(level<5?'Shop upgrade karo, naye worker slots khulenge!':'Saare 20 workers hired hain!');return}
+ const wa=ensureValidHireArea();
+ if(areaWorkersCount(wa)>=4){toast(`${AREA_TITLES[wa]} mein 4/4 workers full hain!`);return}
+ const c=hireCost();if(money<c){toast('₹'+c+' chahiye');return}
+ money-=c;
+ createWorker(wa,areaWorkersCount(wa));
+ workerAreas.push(wa);workerCount=workerAreas.length;
+ playSound('upgrade');checkAchievements();updateUI();
+ toast(`🧑‍🍳 Naya worker (${AREA_TITLES[wa]}) duty par aa gaya!`);
+};
+
+// Workers (draw 1 or 2 held items + take stock from automatic machines)
+const _t=new THREE.Vector3();
+function setHold(w,k,cnt=1){
+ clearGroup(w.hold);w.holdKind=k;w.stock=k?cnt:0;
+ if(!k)return;
+ if(cnt>=2){
+  part(IG.workerTrayBase,M.dark,0,.02,0,w.hold,1);
+  for(const sx of [-.1,.1]){const m=itemMesh(k);m.position.set(sx,.04,0);m.scale.setScalar(.78);w.hold.add(m)}
+ }else{w.hold.add(itemMesh(k))}
+}
+function createWorker(area,slotInArea){
+ const a=Math.min(4,Math.max(0,area)),mesh=character(AREAS[a].shirt,true),h=AREAS[a].homes[slotInArea%4];
+ mesh.userData.workerArea=a;mesh.position.set(h[0],0,h[1]);scene.add(mesh);
+ part(G.apron,a===4?M.gold:M.white,0,.72,.25,mesh);
+ const hold=new THREE.Group();hold.position.set(.35,.85,.22);mesh.add(hold);
+ workers.push({mesh,hold,holdKind:null,area:a,home:new THREE.Vector3(h[0],0,h[1]),state:'idle',target:null,stock:0,dirty:null,stallIdx:a});
+}
+function pickCustomer(w){
+ let b=null,s=-1;
+ for(const c of customers){
+  if(c.state!=='waiting'||(c.assignedWorker&&c.assignedWorker!==w))continue;
+  // Strict area lock: workers only serve customers and orders inside their own area.
+  if(c.area!==w.area||c.orderArea!==w.area)continue;
+  const sc=c.wait+(w.stock>0&&c.order===w.holdKind?250:0);
+  if(sc>s){s=sc;b=c}
+ }
+ return b;
+}
+function release(w){if(w.target&&w.target.assignedWorker===w)w.target.assignedWorker=null;w.target=null}
+function aisleFor(c){
+ const ai=Number.isInteger(c.area)?c.area:null;
+ const valid=(x,z)=>!pathHit(x,z,[])&&inPlayableArea(x,z,true,.3)&&(ai===null||inWorkerArea(ai,x,z,.22));
+ for(const dz of [1.1,-1.1,.9,-.9]){const z=c.seatZ+dz;if(valid(c.seatX,z))return _t.set(c.seatX,0,z)}
+ for(const dx of [1.0,-1.0]){const x=c.seatX+dx;if(valid(x,c.seatZ))return _t.set(x,0,c.seatZ)}
+ return _t.set(c.seatX,0,c.seatZ);
+}
+function assign(w,c){
+ if(!c||c.area!==w.area||c.orderArea!==w.area)return false;
+ release(w);w.target=c;c.assignedWorker=w;
+ w.stallIdx=w.area;
+ if(w.holdKind===c.order&&w.stock>0){routeTo(w.mesh,aisleFor(c));w.state='toCust'}
+ else{
+  if(w.holdKind)setHold(w,null,0);
+  routeTo(w.mesh,AREAS[w.stallIdx].pickV);
+  w.state='toStall';
+ }
+ return true;
+}
+function goHome(w){release(w);routeTo(w.mesh,w.home);w.state='returning'}
+function updateWorker(w,dt,now){
+ const m=w.mesh,ox=m.position.x,oz=m.position.z,ok=c=>c&&c.state==='waiting'&&c.assignedWorker===w&&c.area===w.area&&c.orderArea===w.area,spd=3+wSpeed*.4;
+ // Safety recovery if a worker ever slips outside their assigned area boundary
+ if(!inWorkerArea(w.area,m.position.x,m.position.z,.08)){m.position.x=w.home.x;m.position.z=w.home.z;routeTo(m,m.userData.goal||w.home)}
+ if(w.state==='idle'){
+  const t=pickCustomer(w);
+  if(t)assign(w,t);
+  else{const d=pickDirty(w);if(d){w.dirty=d;routeTo(m,aisleFor(d));w.state='toDirty'}}
+ }else if(w.state==='toDirty'){
+  const d=w.dirty;
+  if(!d||d.done||d.area!==w.area||d.claim!==w){if(d&&d.claim===w)d.claim=null;w.dirty=null;w.state='idle'}
+  else{
+   const t=pickCustomer(w);
+   if(t){d.claim=null;w.dirty=null;assign(w,t)}
+   else if(moveAlong(m,dt,spd)){cleanTable(d,false);w.dirty=null;w.state='idle'}
+  }
+ }else if(w.state==='toStall'||w.state==='toCust'){
+  if(!ok(w.target)||w.stallIdx!==w.area){
+   release(w);const t=pickCustomer(w);if(t)assign(w,t);else goHome(w);
+  }else if(moveAlong(m,dt,spd)){
+   const c=w.target;
+   if(w.state==='toStall'){
+    const st=AREAS[w.stallIdx];
+    if(st.stock>0){
+     const take=Math.min(w2cup?2:1,st.stock);
+     st.stock-=take;refreshStallVisual(st);
+     setHold(w,c.order,take);routeTo(m,aisleFor(c));w.state='toCust';
+    }
+   }else{
+    serveCustomer(c);release(w);
+    const rem=w.stock-1;
+    if(rem>0)setHold(w,w.holdKind,rem);else setHold(w,null,0);
+    const t=pickCustomer(w);if(t)assign(w,t);else goHome(w);
+    updateUI();
+   }
+  }
+ }else if(w.state==='returning'){
+  const t=pickCustomer(w);
+  if(t)assign(w,t);
+  else{
+   const d=pickDirty(w);
+   if(d){w.dirty=d;routeTo(m,aisleFor(d));w.state='toDirty'}
+   else if(moveAlong(m,dt,spd))w.state='idle';
+  }
+ }
+ const moved=Math.hypot(m.position.x-ox,m.position.z-oz)>.002;
+ m.position.y=moved?Math.abs(Math.sin(now*.014))*.04:THREE.MathUtils.lerp(m.position.y,0,Math.min(1,dt*12));
+ smoothFace(m,dt);
+}
+const _wSlot=[0,0,0,0,0];
+for(const wa of workerAreas){createWorker(wa,_wSlot[wa]++); }
+
+// Settings modal, Pause/Resume & Exit to Menu
+const settingsModal=document.getElementById('settingsModal'),pauseBanner=document.getElementById('pauseBanner'),overlayEl=document.getElementById('overlay'),startBtn=document.getElementById('start'),achModal=document.getElementById('achModal');
+let achOpen=false;
+function renderAchModal(){
+ const gs=getLevelGoalsStatus(level);
+ const st=document.getElementById('achStatus');
+ if(level>=5){
+  st.textContent=gs.allDone?'👑 Royal Chai Empire Mastered!':'👑 Final Level 5 Master Goals chal rahe hain!';
+  st.classList.toggle('locked',!gs.allDone);
+ }else if(gs.allDone){
+  st.textContent=`✅ Level ${level} Goals pure! Ab Level ${level+1} unlock karo (₹${upgradeCost})`;
+  st.classList.remove('locked');
+ }else{
+  st.textContent=`🔒 Level ${level+1} kholne ke liye saare Level ${level} goals pure karo (${gs.done}/${gs.total})`;
+  st.classList.add('locked');
+ }
+ document.getElementById('achLevelTitle').textContent=level<5?`🎯 Level ${level} → Level ${level+1} Goals`:'👑 Level 5 Master Goals';
+ document.getElementById('achLevelCount').textContent=`${gs.done}/${gs.total}`;
+ document.getElementById('achLevelList').innerHTML=gs.list.map(g=>{
+  const c=Math.min(g.req,g.cur()),ok=c>=g.req,pct=Math.min(100,Math.round(c/g.req*100));
+  return `<div class="achItem ${ok?'done':''}"><div class="achTop"><span>${ok?'✅ ':''}${g.label}</span><span>${c}/${g.req}</span></div><div class="achBar"><div class="achFill" style="width:${pct}%"></div></div></div>`;
+ }).join('');
+ let bDone=0;
+ document.getElementById('achBonusList').innerHTML=BONUS_ACH.map(a=>{
+  const c=Math.min(a.req,a.cur()),ok=claimedAch.has(a.id)||c>=a.req,pct=Math.min(100,Math.round(c/a.req*100));
+  if(ok)bDone++;
+  return `<div class="achItem ${ok?'done':''}"><div class="achTop"><span>${ok?'✅ ':''}${a.title}</span><span class="achReward">${ok?'CLAIMED':'+₹'+a.reward}</span></div><div style="font-size:10px;color:#5a3b3e;margin-top:2px">${a.desc} (${c}/${a.req})</div><div class="achBar"><div class="achFill" style="width:${pct}%"></div></div></div>`;
+ }).join('');
+ document.getElementById('achBonusCount').textContent=`${bDone}/${BONUS_ACH.length}`;
+ const mins=Math.floor(stats.playSec/60),secs=Math.floor(stats.playSec%60);
+ document.getElementById('achPlayTime').textContent=`⏱ ${mins}m ${secs}s`;
+ const stCards=[
+  ['₹'+Math.floor(stats.totalEarned),'Total Earned'],
+  [served,'Customers Served'],
+  [stats.cleaned,'Tables Cleaned'],
+  [`${stats.vips} / ${stats.vloggers}`,'VIP / Vloggers'],
+  ['x'+stats.maxCombo,'Best Combo'],
+  ['₹'+Math.floor(stats.jarCollected),'Tip Jar Collected']
+ ];
+ document.getElementById('achStatsGrid').innerHTML=stCards.map(([v,l])=>`<div class="statBox"><div class="statVal">${v}</div><div class="statLbl">${l}</div></div>`).join('');
+}
+function openAch(){
+ if(!started)return;
+ drawerEl.classList.remove('open');settingsModal.classList.remove('open');pauseBanner.classList.remove('open');
+ settingsOpen=false;achOpen=true;paused=true;
+ resetInput();serveRing.visible=false;
+ renderAchModal();
+ achModal.classList.add('open');
+}
+function syncSettingsUI(){
+ const st=(id,on,tOn,tOff)=>{const b=document.getElementById(id);b.textContent=on?tOn:tOff;b.classList.toggle('off',!on)};
+ st('setAutoServe',autoServeOn,'ON','OFF');
+ st('setSound',soundOn,'ON','OFF');
+ st('setGfx',highGfx,'HIGH','LOW');
+ st('setDay',dayCycleOn,'AUTO','DAY');
+ st('setEdges',edgeAlertsOn,'ON','OFF');
+ st('setEmoji',emojisOn,'ON','OFF');
+ st('setZoom',autoZoomOn,'ON','OFF');
+}
+function openSettings(){
+ if(!started)return;
+ drawerEl.classList.remove('open');
+ pauseBanner.classList.remove('open');
+ achModal.classList.remove('open');achOpen=false;
+ settingsOpen=true;paused=true;
+ resetInput();serveRing.visible=false;
+ syncSettingsUI();
+ settingsModal.classList.add('open');
+}
+function resumeGame(){
+ if(!started)return;
+ settingsOpen=false;achOpen=false;paused=false;
+ settingsModal.classList.remove('open');
+ pauseBanner.classList.remove('open');
+ achModal.classList.remove('open');
+ toast('▶ Game resumed');
+}
+function pauseGame(){
+ if(!started)return;
+ settingsOpen=false;paused=true;
+ settingsModal.classList.remove('open');
+ drawerEl.classList.remove('open');
+ resetInput();serveRing.visible=false;
+ pauseBanner.classList.add('open');
+}
+function exitToMenu(){
+ saveProgress();saveSettings();
+ settingsOpen=false;achOpen=false;paused=true;started=false;
+ settingsModal.classList.remove('open');
+ pauseBanner.classList.remove('open');
+ achModal.classList.remove('open');
+ drawerEl.classList.remove('open');
+ resetInput();serveRing.visible=false;
+ startBtn.textContent=(money>0||served>0||level>1||workerCount>0)?'▶ CONTINUE GAME':'START GAME';
+ overlayEl.style.display='flex';
+ toast('💾 Progress saved! Main menu par aa gaye.');
+}
+document.getElementById('achBtn').onclick=openAch;
+document.getElementById('achClose').onclick=resumeGame;
+achModal.addEventListener('click',e=>{if(e.target===achModal)resumeGame()});
+document.getElementById('settingsBtn').onclick=openSettings;
+document.getElementById('setClose').onclick=resumeGame;
+document.getElementById('setResume').onclick=resumeGame;
+document.getElementById('setPause').onclick=pauseGame;
+document.getElementById('setExit').onclick=exitToMenu;
+document.getElementById('bannerResume').onclick=resumeGame;
+document.getElementById('bannerSettings').onclick=openSettings;
+document.getElementById('bannerExit').onclick=exitToMenu;
+settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)resumeGame()});
+document.getElementById('setAutoServe').onclick=()=>{autoServeOn=!autoServeOn;syncSettingsUI();saveSettings();updateUI(false);toast(autoServeOn?'⚡ Auto-Serve & Clean ON':'✋ Manual Serve mode ON')};
+document.getElementById('setSound').onclick=()=>{soundOn=!soundOn;syncSettingsUI();saveSettings();if(soundOn)playSound('coin')};
+document.getElementById('setGfx').onclick=()=>{highGfx=!highGfx;applyGraphics();syncSettingsUI();saveSettings();toast(highGfx?'✨ High graphics ON':'⚡ Low graphics (smooth mode)')};
+document.getElementById('setDay').onclick=()=>{dayCycleOn=!dayCycleOn;applyCycle();syncSettingsUI();saveSettings();toast(dayCycleOn?'🌓 Day-Night cycle ON':'☀️ Always Daytime ON')};
+document.getElementById('setEdges').onclick=()=>{edgeAlertsOn=!edgeAlertsOn;if(!edgeAlertsOn)for(const e of edgeEls)e.style.display='none';syncSettingsUI();saveSettings()};
+document.getElementById('setEmoji').onclick=()=>{emojisOn=!emojisOn;syncSettingsUI();saveSettings()};
+document.getElementById('setZoom').onclick=()=>{autoZoomOn=!autoZoomOn;syncSettingsUI();saveSettings()};
+document.getElementById('reset').onclick=()=>{if(!confirm('Pakka reset karna hai? Saari progress delete ho jayegi.'))return;resetting=true;localStorage.removeItem(SAVE_KEY);location.reload()};
+syncSettingsUI();
+if(money>0||served>0||level>1||workerCount>0)startBtn.textContent='▶ CONTINUE GAME';
+
+// Controls & input handlers
+let moveX=0,moveZ=0,screenTouchId=null,screenTouchOrigin=null;
+const joy=document.getElementById('joy'),joyKnob=document.getElementById('joyKnob'),drawerEl=document.getElementById('upgradeDrawer'),keys={};
+function hideJoy(){joy.classList.remove('show')}
+function resetInput(){moveX=moveZ=0;screenTouchId=null;screenTouchOrigin=null;for(const k in keys)delete keys[k];hideJoy()}
+renderer.domElement.addEventListener('pointerdown',e=>{drawerEl.classList.remove('open');if(paused)return;if(e.pointerType==='mouse'&&e.button!==0)return;if(screenTouchId!==null)return;screenTouchId=e.pointerId;screenTouchOrigin={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);moveX=moveZ=0;joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';joyKnob.style.transform='translate(-50%,-50%)';joy.classList.add('show')});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==screenTouchId||!screenTouchOrigin)return;const dx=e.clientX-screenTouchOrigin.x,dy=e.clientY-screenTouchOrigin.y,max=58,len=Math.hypot(dx,dy)||1,scale=Math.min(1,max/len);moveX=dx*scale/max;moveZ=dy*scale/max;joyKnob.style.transform=`translate(calc(-50% + ${dx*scale}px),calc(-50% + ${dy*scale}px))`});
+function releaseTouch(e){if(e.pointerId!==screenTouchId)return;screenTouchId=null;screenTouchOrigin=null;moveX=moveZ=0;hideJoy()}
+renderer.domElement.addEventListener('pointerup',releaseTouch);renderer.domElement.addEventListener('pointercancel',releaseTouch);
+addEventListener('blur',resetInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()});
+addEventListener('keydown',e=>{
+ if(!started)return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'&&!e.repeat){if(settingsOpen||achOpen)resumeGame();else openSettings();return}
+ if(k==='t'&&!e.repeat&&!settingsOpen){if(achOpen)resumeGame();else openAch();return}
+ if(k==='p'&&!e.repeat&&!settingsOpen&&!achOpen){if(paused)resumeGame();else pauseGame();return}
+ if(paused)return;
+ keys[k]=true;
+ if(k==='e'&&!e.repeat)action();
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+// Extras loop: day-night, rush hour, automatic machines, auto-pickup, auto-trash, steam, VIP, edges
+function tickExtras(dt,now){
+ if(paused||!started){for(const e of edgeEls)e.style.display='none';return}
+ if(dayCycleOn)cyc+=dt;applyCycle();
+
+ stats.playSec+=dt;
+ // Rush hour & Viral Trend timers
+ const rb=document.getElementById('rush');
+ if(rushT>0){rushT-=dt;rb.textContent='⚡ RUSH HOUR '+Math.ceil(Math.max(0,rushT))+'s';if(rushT<=0){rushCD=90;rb.style.display='none'}}
+ else{rushCD-=dt;if(rushCD<=0){rushT=20;rb.style.display='block';toast('⚡ RUSH HOUR! Orders +30%')}}
+ const vb=document.getElementById('viral');
+ if(viralT>0){viralT-=dt;vb.textContent='📸 VIRAL TREND '+Math.ceil(Math.max(0,viralT))+'s';if(viralT<=0){vb.style.display='none';toast('📸 Viral Trend khatam hua!')}}
+
+ // Automatic stall machines (continuous production up to 20 max, speed boosted by each stall's own machLv!)
+ for(let i=0;i<builtLevel;i++){
+  const a=AREAS[i],iv=machineInterval(i);
+  if(a.stock<MAX_STALL_STOCK){
+   a.prodT+=dt;
+   if(a.machHead)a.machHead.position.y=.84+Math.abs(Math.sin(now*.012+i))*.035;
+   if(a.led)a.led.emissiveIntensity=1.0+.7*Math.sin(now*.01+i);
+   if(a.prodT>=iv){
+    a.prodT-=iv;
+    a.stock++;
+    refreshStallVisual(a);
+   }
+  }else{
+   a.prodT=0;
+   if(a.machHead)a.machHead.position.y=.84;
+   if(a.led)a.led.emissiveIntensity=1.4;
+  }
+ }
+
+ // Walk-on Floor Blueprints & Floor Upgrade Pads (hands-free automatic purchase!)
+ padToastCD=Math.max(0,padToastCD-dt);
+ for(let i=floorPads.length-1;i>=0;i--){
+  const p=floorPads[i];if(!p.active)continue;
+  if(p.lockout>0){p.lockout=Math.max(0,p.lockout-dt);continue}
+  if(p.ghost)p.ghost.position.y=Math.sin(now*.004+i)*.035;
+  const dist=Math.hypot(player.position.x-p.x,player.position.z-p.z);
+  if(p.requireExit){
+   if(dist>(p.r||.95)+.35)p.requireExit=false;
+   continue;
+  }
+  const inside=dist<(p.r||.95);
+  if(inside){
+   const isLockedDoor=p.type==='levelUpg'&&!getLevelGoalsStatus(level).allDone;
+   if(isLockedDoor){
+    p.prog=0;p.fillMesh.visible=false;
+    if(padToastCD<=0){
+     const gs=getLevelGoalsStatus(level);
+     toast(`🔒 Pehle Level ${level} Goal pura karo: ${gs.firstMissing.label}`);
+     padToastCD=2.0;
+    }
+   }else if(money>=p.cost){
+    p.prog=Math.min(1,p.prog+dt/.45);
+    p.fillMesh.visible=true;
+    p.fillMesh.scale.x=Math.max(.001,p.prog);
+    p.fillMesh.position.x=-(p.w*.92*(1-p.prog))/2;
+    if(p.prog>=1){
+     p.prog=0;p.fillMesh.visible=false;
+     if(p.type==='tableBuy'){
+      money-=p.cost;
+      showSpend(p.cost,p.x,p.z);
+      buildTableSlot(p.slot,1,true);
+      playSound('build');
+      toast('🪑 Naya Table + 2 Chairs lag gaya! -₹'+p.cost);
+      checkAchievements();updateUI();
+     }else if(p.type==='tableUpg'){
+      money-=p.cost;
+      showSpend(p.cost,p.x,p.z);
+      const nl=p.slot.lv+1;
+      buildTableSlot(p.slot,nl,true);
+      playSound('build');
+      toast(nl>=3?'👑 Royal Table Lv 3 (+60% earning)!':'✨ Premium Table Lv 2 (+25% earning)!');
+      checkAchievements();updateUI();
+     }else if(p.type==='stallUpg'){
+      const a=AREAS[p.areaIdx];
+      money-=p.cost;
+      showSpend(p.cost,p.x,p.z);
+      a.machLv++;stallLevels[p.areaIdx]=a.machLv;
+      refreshMachineDecor(a);refreshStallVisual(a);
+      initStallUpgPad(p.areaIdx,true);
+      playSound('build');
+      toast(`⚙️ ${a.name} Machine Lv ${a.machLv} upgraded!`);
+      checkAchievements();updateUI();
+     }else if(p.type==='levelUpg'){
+      if(tryUnlockNextLevel())showSpend(p.cost,p.x,p.z);
+     }
+    }
+   }else{
+    p.prog=0;p.fillMesh.visible=false;
+    if(padToastCD<=0){toast(`💰 ₹${p.cost} chahiye (${p.line1})`);padToastCD=1.8}
+   }
+  }else if(p.prog>0){
+   p.prog=Math.max(0,p.prog-dt*2.2);
+   if(p.prog<=0){p.fillMesh.visible=false}
+   else{p.fillMesh.scale.x=p.prog;p.fillMesh.position.x=-(p.w*.92*(1-p.prog))/2}
+  }
+ }
+ // Bouncy pop-in scale animations for newly built/upgraded tables
+ for(let i=popAnims.length-1;i>=0;i--){
+  const pa=popAnims[i];pa.t+=dt*3.8;
+  const u=Math.min(1,pa.t),s=u<.75?(.22+1.16*(u/.75)):(1.38-.38*((u-.75)/.25));
+  pa.obj.scale.setScalar(s);
+  if(pa.t>=1){pa.obj.scale.setScalar(1);popAnims.splice(i,1)}
+ }
+
+ // Auto-pickup when player walks near any stall machine
+ pickupCD=Math.max(0,pickupCD-dt);
+ const st=nearStall();
+ if(st&&carried.length<maxCarry()&&st.stock>0&&pickupCD<=0){
+  st.stock--;
+  carried.push(st.item);
+  pickupCD=.11;
+  refreshStallVisual(st);
+  drawTray();
+  playSound('pour');
+  if(carried.length===maxCarry())toast(`🧺 Tray full! (${carried.length}/${maxCarry()})`);
+  updateUI(false);
+ }
+
+ // Hands-free Auto-Serve & Auto-Clean aura (toggleable in Settings)
+ autoServeCD=Math.max(0,autoServeCD-dt);
+ if(autoServeOn&&autoServeCD<=0){
+  const ac=carried.length?closestCustomer(2.0):null;
+  if(ac){
+   carried.splice(carried.indexOf(ac.order),1);drawTray();
+   const fast=1-ac.wait/ac.pmax>.65,pay=serveCustomer(ac);
+   if(!ac.vlogger)toast((ac.vip?'👑 VIP! ':'⚡ Auto-Serve! ')+'+₹'+pay+(ac.tipGiven?' + ₹'+ac.tipGiven+' TIP 💰':'')+(fast&&combo>1?' 🔥x'+combo:''));
+   autoServeCD=.16;
+   updateUI();
+  }else{
+   const ad=nearDirty(player.position,1.75);
+   if(ad){cleanTable(ad,true);autoServeCD=.24}
+  }
+ }
+
+ // 3D Counter Tip Jar walk-over collection
+ if(tipJarCash>0){
+  tipJarRing.scale.setScalar(1+.08*Math.sin(now*.009));
+  if(Math.hypot(player.position.x-TIP_JAR_POS.x,player.position.z-TIP_JAR_POS.z)<1.4){
+   const amt=Math.floor(tipJarCash);
+   tipJarCash=0;
+   addMoney(amt);
+   stats.jarCollected+=amt;
+   refreshTipJar();
+   playSound('jar');
+   showReward(amt,{x:TIP_JAR_POS.x,z:TIP_JAR_POS.z},true);
+   toast(`💰 Tip Jar collected! +₹${amt}`);
+   checkAchievements();updateUI();
+  }
+ }
+
+ // Auto-trash when player walks near any trash bin (hands-free!)
+ for(const b of trashBins){
+  b.ring.scale.setScalar(1+.07*Math.sin(now*.007));
+  if(carried.length>0&&Math.hypot(player.position.x-b.x,player.position.z-b.z)<1.35){
+   const n=carried.length;
+   carried.length=0;
+   drawTray();
+   b.bounce=1.0;
+   playSound('trash');
+   toast(`🗑 ${n} item${n>1?'s':''} trash ho gaye!`);
+   updateUI(false);
+  }
+  if(b.bounce>0){
+   b.bounce=Math.max(0,b.bounce-dt*2.4);
+   b.lid.rotation.x=-Math.sin(b.bounce*Math.PI)*.95;
+  }else b.lid.rotation.x=0;
+ }
+
+ // Steam particles
+ steamT+=dt;
+ if(steamT>.15){
+  steamT=0;
+  for(const s of steamSrc){
+   const p=steamP.find(q=>q.life<=0);
+   if(p){p.life=1;p.mesh.position.set(s.x+(Math.random()-.5)*.2,s.y,s.z+(Math.random()-.5)*.2);p.mesh.visible=true}
+  }
+ }
+ for(let i=steamSrc.length-1;i>=0;i--){steamSrc[i].ttl-=dt;if(steamSrc[i].ttl<=0)steamSrc.splice(i,1)}
+ for(const p of steamP)if(p.life>0){p.life-=dt*.8;p.mesh.position.y+=dt*.55;p.mesh.scale.setScalar(1+(1-p.life)*1.6);p.mesh.material.opacity=Math.max(0,p.life*.35);if(p.life<=0)p.mesh.visible=false}
+
+ // Dirty table indicator pulse & VIP star spin
+ if(dirty.length){const pl=Math.sin(now*.008);dirtyMat.opacity=.65+.25*pl;for(const d of dirty)d.ind.scale.setScalar(1+.3*pl)}
+ for(const c of customers){if(c.vip&&c.mesh.userData.star)c.mesh.userData.star.rotation.y+=dt*2.5;if(c.vlogger&&c.mesh.userData.camHalo)c.mesh.userData.camHalo.rotation.y+=dt*3.2}
+ edgeT+=dt;if(edgeT>.1){edgeT=0;updateEdges()}
+}
+
+let last=performance.now(),spawnTimer=0;
+const cam={x:0,z:0};let shLv=0;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ const bx0=level>=2?-14:-7,bx1=level>=3?14:7,bz0=level>=5?-13:-7,bz1=level>=4?13.2:7,k=Math.min(1,dt*3);
+ const tx=Math.max(bx0+7,Math.min(bx1-7,player.position.x)),tz=Math.max(bz0+5,Math.min(bz1-5,player.position.z));
+ cam.x+=(tx-cam.x)*k;cam.z+=(tz-cam.z)*k;
+ camera.position.set(cam.x,25,cam.z+26.2);camera.lookAt(cam.x,0,cam.z+1.2);
+ sun.position.set(cam.x-5,12,cam.z+7);sun.target.position.set(cam.x,0,cam.z);
+ if(shLv!==level){shLv=level;const e=[16,18,20,23,26][level-1],c=sun.shadow.camera;c.left=c.bottom=-e;c.right=c.top=e;c.updateProjectionMatrix()}
+ const zt=autoZoomOn?(1/(1+.07*(level-1))):1;if(Math.abs(camera.zoom-zt)>.001){camera.zoom+=(zt-camera.zoom)*Math.min(1,dt*2);camera.updateProjectionMatrix()}
+ if(!paused){
+  let x=moveX+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),z=moveZ+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),len=Math.hypot(x,z);
+  if(len>1){x/=len;z/=len}
+  if(len>.05){
+   const speed=4.2+speedLevel*.65,nx=player.position.x+x*speed*dt,nz=player.position.z+z*speed*dt;
+   if(!blocked(nx,player.position.z))player.position.x=nx;
+   if(!blocked(player.position.x,nz))player.position.z=nz;
+   player.rotation.y=Math.atan2(x,z);
+  }
+  player.position.y=THREE.MathUtils.lerp(player.position.y,len>.05?Math.abs(Math.sin(now*.014))*.05:0,Math.min(1,dt*12));
+  refreshAction();serveRing.scale.setScalar(1+.08*Math.sin(now*.008));
+  spawnTimer+=dt;if(spawnTimer>SPAWN[level-1]*(rushT>0?.6:1)*(viralT>0?.75:1)){spawnTimer=0;spawnCustomer()}
+  const _pa=getPlayerArea();if(animate._lastArea!==_pa){animate._lastArea=_pa;document.getElementById('areaTag').textContent='📍 '+AREA_TITLES[_pa]+(tipJarCash>0?' · 💰₹'+Math.floor(tipJarCash):'')}
+  for(const n of streetNPCs){n.mesh.position.x+=n.speed*dt;if(n.mesh.position.x>n.to){n.mesh.position.x=n.to;n.speed=-Math.abs(n.speed)}if(n.mesh.position.x<n.from){n.mesh.position.x=n.from;n.speed=Math.abs(n.speed)}n.mesh.position.y=Math.abs(Math.sin(now*.008+n.mesh.position.x))*.05;n.mesh.userData.targetRotationY=n.speed>=0?Math.PI/2:-Math.PI/2;smoothFace(n.mesh,dt)}
+  for(const c of customers){
+   if(c.state==='enter'){if(moveAlong(c.mesh,dt,2.05)){c.state='waiting';c.bubble.visible=true;setSeatedPose(c.mesh,true);c.mesh.position.x=c.seatX-c.side*.04;c.mesh.userData.targetRotationY=c.face}}
+   else if(c.state==='waiting'){c.wait+=dt;if(c.wait>c.pmax){c.state='leaving';c.assignedWorker=null;freeSeat(c);combo=0;updateUI();setSeatedPose(c.mesh,false);c.bubble.visible=false;c.patience.visible=false;showCustomerEmotion(c,'😡');routeTo(c.mesh,new THREE.Vector3(0,0,14.2));toast('😡 Customer naraz hokar chala gaya!')}}
+   else if(c.state==='served'){c.leaveIn-=dt;if(c.leaveIn<=0){c.state='leaving';setSeatedPose(c.mesh,false);makeDirty(c);routeTo(c.mesh,new THREE.Vector3(0,0,14.2))}}
+   if(c.state==='enter'||c.state==='waiting'){c.bubble.position.set(c.mesh.position.x,0,c.mesh.position.z);c.patience.position.set(c.mesh.position.x,2.42,c.mesh.position.z);const remain=Math.max(0,1-c.wait/c.pmax);c.fill.scale.x=Math.max(.001,remain);c.fill.position.x=-(.68*(1-remain))/2;c.patienceMat.color.set(remain>.55?0x49c66a:remain>.25?0xf2c14e:0xe34b4b);c.patience.visible=c.state==='waiting'}
+   if(c.state==='leaving'){if(moveAlong(c.mesh,dt,2.25)){c.state='left';freeSeat(c);for(const o of [c.mesh,c.bubble,c.patience,c.tableCup])if(o){scene.remove(o);disposeTree(o)}c.tableCup=null}}
+   c.mesh.position.y=THREE.MathUtils.lerp(c.mesh.position.y,(c.state==='enter'||c.state==='leaving')?Math.abs(Math.sin(now*.014))*.05:0,Math.min(1,dt*12));smoothFace(c.mesh,dt);
+  }
+  for(const w of workers)updateWorker(w,dt,now);
+ }
+ tickExtras(dt,now);
+ if(!paused){for(let i=floatingRewards.length-1;i>=0;i--){const r=floatingRewards[i];r.life-=dt;if(r.follow){r.sprite.position.set(r.follow.position.x,r.follow.position.y+(r.offsetY||2.72),r.follow.position.z)}else if(r.rise!==false){r.sprite.position.y+=dt*.55}r.sprite.material.opacity=Math.max(0,Math.min(1,r.life/(r.maxLife||1)));if(r.life<=0){scene.remove(r.sprite);if(r.sprite.material.map)r.sprite.material.map.dispose();r.sprite.material.dispose();floatingRewards.splice(i,1)}}}
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+document.getElementById('start').onclick=()=>{overlayEl.style.display='none';settingsModal.classList.remove('open');pauseBanner.classList.remove('open');achModal.classList.remove('open');settingsOpen=false;achOpen=false;paused=false;started=true;if(soundOn){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!audioCtx)audioCtx=new AC();audioCtx.resume()}}catch(e){}}if(!customers.length){spawnCustomer();spawnTimer=0}updateUI()};
+function resize(){fitCamera();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(highGfx?Math.min(devicePixelRatio,1.7):1)}
+addEventListener('resize',resize);checkAchievements(true);updateUI();
+addEventListener('beforeunload',()=>{saveProgress();if(toast.timer)clearTimeout(toast.timer)});
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+ window.addEventListener('load', function () {
+  navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(function (err) {
+   console.warn('Service worker registration failed:', err);
+  });
+ });
+}
+</script>
+</body>
+</html>
